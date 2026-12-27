@@ -1,7 +1,7 @@
 /* Keeps a full copy of the app on the device so it opens with no reception.
    build_app.py fills in the version. A new version is stored beside the old one and
    takes over only when the vet taps "Update the app", or after every window has closed. */
-const CACHE = "farmvisit-test-2026-12-27-311f6a";
+const CACHE = "farmvisit-test-2026-12-27-25483d";
 const FILES = ["./index.html", "./manifest.webmanifest", "./icon-180.png", "./icon-512.png"];
 self.addEventListener("install", e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: "reload"}))))));

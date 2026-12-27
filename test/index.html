@@ -295,6 +295,17 @@ td{padding:9px 7px;border-bottom:1px solid #253140}
 #xport.on{display:flex}
 #xport .card{width:100%;max-width:520px;margin:0}
 #xport p{font-size:15px;line-height:1.5;margin-top:10px;overflow-wrap:anywhere}
+.vmeta{display:flex;align-items:center;gap:10px;font-size:14.5px;color:var(--dim);margin-bottom:12px}
+.vmeta b{color:var(--txt)} .vmeta .fbtn{margin-left:auto;padding:8px 14px;min-height:40px;font-size:14px}
+.finfo{font-size:14.5px;line-height:1.5;color:var(--txt);background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:10px;padding:12px 14px;white-space:pre-line}
+#form select{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;font:inherit;font-size:17px;color:var(--txt);margin-top:9px;
+  color-scheme:dark;-webkit-appearance:none;appearance:none}
+#form #foJump{margin:0 0 16px;font-size:15px;font-weight:600}
+.fnav{display:flex;gap:10px} .fnav .btn{margin-top:22px;flex:2} .fnav .btn.ghost{flex:1}
+.fsec{white-space:pre-line}
+.ckn{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:15px;font-size:20px;color:var(--txt);margin-top:14px;-webkit-user-select:text;user-select:text}
+#form select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%238fa0b3' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;padding-right:44px}
 </style>
 </head>
 <body>
@@ -346,7 +357,7 @@ td{padding:9px 7px;border-bottom:1px solid #253140}
     <label for="fCows">Number of cows milked today</label>
     <input type="number" id="fCows" inputmode="numeric" min="1" max="5000"
            placeholder="e.g. 320">
-    <div class="hintline">Sets every sample target, and is the denominator for the cup slip rate.</div>
+    <div class="hintline">Leave blank if milking hasn't started. You can enter it before the cow observations.</div>
     <button class="btn" id="startBtn">Start farm visit</button>
   </div>
  </div>
@@ -1549,94 +1560,304 @@ $("startBtn").onclick = ()=>{
    Answers: S.forms[field] = {v, ts}. v is a code, text, or a list of codes.
    Photos: IndexedDB, one JPEG per visit and field. S.photos keeps the details.
    ══════════════════════════════════════════════════════════════════ */
-const APP_VERSION = "2026-12-27-311f6a";
+const APP_VERSION = "2026-12-27-25483d";
 const DICT_NAME = "UPLOAD THIS - DataDictionary 2026-12-27.csv";
 const FORMS = [
-{"id":"obs_teat_dip_storage","name":"Teat dip storage","sub":"Before milking","q":[
-  {"f": "obs_dip_override:1", "rc": "obs_dip_override", "opt": "1", "t": "gate", "l": "Is a post-milking teat dip used on this farm?", "n": "", "s": "TEAT DIP STORAGE AREA - BEFORE MILKING", "c": [["1", "Yes"], ["0", "No"]]},
-  {"f": "obs_dip_override:2", "rc": "obs_dip_override", "opt": "2", "t": "gate", "l": "Is a pre-milking teat dip used on this farm?", "n": "", "s": "", "c": [["1", "Yes"], ["0", "No"]]},
-  {"f": "obs_dip_postdip_photo", "l": "Photo of the post-dip drum showing product name and active ingredients", "n": "", "s": "POST MILKING DISINFECTANT", "t": "file", "w": () => (false) || (G("obs_dip_override:1")==="1")},
-  {"f": "obs_dip_postdip_sun", "l": "Is the post-milking dip stored out of direct sunlight?", "n": "", "s": "", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]], "w": () => (false) || (G("obs_dip_override:1")==="1")},
-  {"f": "obs_dip_predip_photo", "l": "Photo of the pre-dip drum showing product name and active ingredients", "n": "", "s": "PRE-MILKING DISINFECTANT (if applicable)", "t": "file", "w": () => (false) || (G("obs_dip_override:2")==="1")},
-  {"f": "obs_dip_predip_sun", "l": "Is the pre-milking dip stored out of direct sunlight?", "n": "", "s": "", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]], "w": () => (false) || (G("obs_dip_override:2")==="1")},
-  {"f": "obs_dip_notes", "l": "Notes on the dip storage area", "n": "", "s": "", "t": "notes"}]},
-{"id":"obs_milking_parlour","name":"Milking parlour","sub":"During milking","q":[
-  {"f": "obs_mp_datetime", "l": "Date and time of the milking observed", "n": "", "s": "MILKING PARLOUR - DURING MILKING. The questions below follow the order the milking happens, from cows entering the shed through to teat disinfection after cups off.", "t": "datetime"},
-  {"f": "obs_mp_milkline", "l": "Milk line position, as observed", "n": "Measure from the cow platform, not the pit floor.", "s": "", "t": "radio", "c": [["1", "High line - milk line more than 1.2 m above the cow platform"], ["2", "Mid line - milk line 0 to 1.2 m above the cow platform"], ["3", "Low line - milk line below the cow platform (rotaries are usually low line)"]]},
-  {"f": "obs_mp_cows_enter", "l": "How do cows usually enter the shed?", "n": "", "s": "1. COWS ENTERING THE SHED", "t": "radio", "c": [["1", "On their own"], ["2", "With help"]]},
-  {"f": "obs_mp_help_used", "l": "If with help, what is used? (select all that apply)", "n": "", "s": "", "t": "checkbox", "c": [["1", "Backing gate"], ["2", "Dog"], ["3", "Operator"], ["4", "Poly-pipe"], ["5", "Other"]], "w": () => (V("obs_mp_cows_enter")==="2")},
-  {"f": "obs_mp_help_comment", "l": "Comments on how cows are brought in", "n": "", "s": "", "t": "notes", "w": () => (V("obs_mp_cows_enter")==="2")},
-  {"f": "obs_mp_gloves", "l": "Are all staff wearing clean gloves during milking?", "n": "", "s": "2. OPERATOR HYGIENE AND PREP ROUTINE", "t": "radio", "c": [["1", "All"], ["2", "Some"], ["3", "None"]]},
-  {"f": "obs_mp_prep_matches", "l": "Does the prep routine you observed match what the farmer reported?", "n": "Skip this if you don't know what the farmer reported in the interview.", "s": "", "t": "radio", "c": [["1", "Yes - it matches"], ["0", "No - it differs"]]},
-  {"f": "obs_mp_prep_diff", "l": "Describe how the observed routine differed", "n": "", "s": "", "t": "notes", "w": () => (V("obs_mp_prep_matches")==="0")},
-  {"f": "obs_mp_dip_wiped", "l": "Is the pre-milking dip wiped off before clusters are attached?", "n": "", "s": "", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]], "w": () => (false) || (G("obs_dip_override:2")!=="0")},
-  {"f": "obs_mp_teats_dry", "l": "Are teats dry when clusters are attached?", "n": "", "s": "3. CLUSTER ATTACHMENT", "t": "radio", "c": [["1", "Dry in most cows (<10% wet)"], ["2", "Some cows have wet teats (10 to 30%)"], ["3", "No - many cows have wet teats (>30%)"]]},
-  {"f": "obs_mp_cluster_weighed", "l": "Is the cluster weighed down (by hand or brick) to finish milking?", "n": "", "s": "4. DURING MILKING", "t": "radio", "c": [["1", "Never"], ["2", "Sometimes"], ["3", "Most cows"]]},
-  {"f": "obs_mp_vent_checked", "l": "Were the air admission holes checked in the parlour?", "n": "", "s": "", "t": "radio", "c": [["1", "Yes"], ["0", "No"]]},
-  {"f": "obs_mp_vent_blocked", "l": "Insert the count of clusters with a visibly blocked air admission hole", "n": "Enter 0 if none were blocked.", "s": "", "t": "text", "v": "integer", "min": "0", "max": "200", "w": () => (V("obs_mp_vent_checked")==="1")},
-  {"f": "obs_mp_cupsoff_method", "l": "At cups off, how is the vacuum released? (select all that apply)", "n": "", "s": "5. CUPS OFF", "t": "checkbox", "c": [["1", "Kinking long milk tubes"], ["2", "Using snap clips"], ["3", "Pulling the button"], ["4", "Automatic cup removers (ACRs)"], ["5", "Other"]]},
-  {"f": "obs_mp_cupsoff_other", "l": "Please specify other method", "n": "", "s": "", "t": "text", "v": "", "min": "", "max": "", "w": () => (C("obs_mp_cupsoff_method","5"))},
-  {"f": "obs_mp_after_vacuum", "l": "After the vacuum is released (select all that apply)", "n": "", "s": "", "t": "checkbox", "c": [["1", "Most cups drop away in 2-3 seconds without help"], ["2", "Some need assistance to get the cups off"], ["3", "Most cups hang for 4-5 seconds or longer"], ["4", "Removal by ACRs is satisfactory"], ["5", "Cups are being removed while teats are still under vacuum"]]},
-  {"f": "obs_mp_acr_manual_pct", "l": "What proportion of cows require the cluster to be set to manual removal? (%)", "n": "", "s": "", "t": "text", "v": "integer", "min": "0", "max": "100", "w": () => (C("obs_mp_cupsoff_method","4"))},
-  {"f": "obs_mp_postdip_method", "l": "How is the post-milking dip applied?", "n": "", "s": "6. AFTER CUPS OFF - TEAT DISINFECTION", "t": "radio", "c": [["1", "Spray - hand held"], ["2", "Spray - automatic in-parlour"], ["3", "Dip cup"], ["4", "Automatic dipping robot"], ["5", "Other"]], "w": () => (false) || (G("obs_dip_override:1")!=="0")},
-  {"f": "obs_mp_notes", "l": "Notes on the milking observed (if applicable)", "n": "", "s": "", "t": "notes"}]},
-{"id":"obs_env_shed_laneways","name":"Shed, laneways and gateways","sub":"Environment walk","q":[
-  {"f": "obs_env1_entrance_risk", "l": "Rate the ENTRANCE to the dairy for udder contamination risk", "n": "", "s": "ENVIRONMENT WALK - MILKING SHED, LANEWAYS AND GATEWAYS", "t": "radio", "c": [["1", "Low risk"], ["2", "Medium risk"], ["3", "High risk"]]},
-  {"f": "obs_env1_exit_risk", "l": "Rate the EXIT from the dairy for udder contamination risk", "n": "", "s": "", "t": "radio", "c": [["1", "Low risk"], ["2", "Medium risk"], ["3", "High risk"]]},
-  {"f": "obs_env1_troughs_risk", "l": "Rate the areas AROUND TROUGHS for udder contamination risk", "n": "", "s": "", "t": "radio", "c": [["1", "Low risk"], ["2", "Medium risk"], ["3", "High risk"]]},
-  {"f": "obs_env1_shed_img1", "l": "Photo 1 - around the milking shed", "n": "", "s": "", "t": "file"},
-  {"f": "obs_env1_shed_img2", "l": "Photo 2 - around the milking shed", "n": "", "s": "", "t": "file"},
-  {"f": "obs_env1_shed_img3", "l": "Photo 3 - around the milking shed", "n": "", "s": "", "t": "file"},
-  {"f": "obs_env1_laneways_risk", "l": "Rate the LANEWAYS for udder contamination risk", "n": "", "s": "", "t": "radio", "c": [["1", "Low risk"], ["2", "Medium risk"], ["3", "High risk"]]},
-  {"f": "obs_env1_gateways_risk", "l": "Rate the GATEWAYS for udder contamination risk", "n": "", "s": "", "t": "radio", "c": [["1", "Low risk"], ["2", "Medium risk"], ["3", "High risk"]]},
-  {"f": "obs_env1_lane_img1", "l": "Photo 1 - laneways and gateways", "n": "", "s": "", "t": "file"},
-  {"f": "obs_env1_lane_img2", "l": "Photo 2 - laneways and gateways", "n": "", "s": "", "t": "file"},
-  {"f": "obs_env1_lane_img3", "l": "Photo 3 - laneways and gateways", "n": "", "s": "", "t": "file"},
-  {"f": "obs_env1_clean_first_hour", "l": "Are cows managed in a clean environment in the first hour after each milking?", "n": "", "s": "", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]]},
-  {"f": "obs_env1_notes", "l": "Notes on the shed surrounds, laneways and gateways", "n": "", "s": "", "t": "notes"}]},
-{"id":"obs_env_feedpad","name":"Feedpad","sub":"Environment walk","q":[
-  {"f": "obs_fp_override:1", "rc": "obs_fp_override", "opt": "1", "t": "gate", "l": "Is there a feedpad on this farm?", "n": "", "s": "ENVIRONMENT WALK - FEEDPAD", "c": [["1", "Yes"], ["0", "No"]]},
-  {"f": "obs_fp_gps_lat", "l": "Location of the feedpad", "n": "Stand in the area, then tap the button. Works without reception, but can take a minute.", "s": "", "t": "gps", "lat": "obs_fp_gps_lat", "long": "obs_fp_gps_long", "w": () => (false) || (G("obs_fp_override:1")==="1")},
-  {"f": "obs_fp_risk", "l": "Rate the feedpad for udder contamination risk", "n": "", "s": "", "t": "radio", "c": [["1", "Low risk"], ["2", "Medium risk"], ["3", "High risk"]], "w": () => (false) || (G("obs_fp_override:1")==="1")},
-  {"f": "obs_fp_comments", "l": "Comments about the feedpad", "n": "", "s": "", "t": "notes", "w": () => (false) || (G("obs_fp_override:1")==="1")},
-  {"f": "obs_fp_img1", "l": "Photo 1 - the feedpad", "n": "", "s": "", "t": "file", "w": () => (false) || (G("obs_fp_override:1")==="1")},
-  {"f": "obs_fp_img2", "l": "Photo 2 - the feedpad", "n": "", "s": "", "t": "file", "w": () => (false) || (G("obs_fp_override:1")==="1")},
-  {"f": "obs_fp_img3", "l": "Photo 3 - the feedpad", "n": "", "s": "", "t": "file", "w": () => (false) || (G("obs_fp_override:1")==="1")}]},
-{"id":"obs_env_calving_area","name":"Calving area","sub":"Environment walk","q":[
-  {"f": "obs_calv_gps_lat", "l": "Location of the calving area", "n": "Stand in the area, then tap the button. Works without reception, but can take a minute.", "s": "ENVIRONMENT WALK - CALVING AREA", "t": "gps", "lat": "obs_calv_gps_lat", "long": "obs_calv_gps_long"},
-  {"f": "obs_calv_n_cows", "l": "Count of cows in the calving paddock", "n": "", "s": "", "t": "text", "v": "integer", "min": "0", "max": "2000"},
-  {"f": "obs_calv_n_dripping", "l": "Count of cows dripping milk in the calving paddock", "n": "", "s": "", "t": "text", "v": "integer", "min": "0", "max": "2000"},
-  {"f": "obs_calv_risk", "l": "Rate the calving paddock for udder contamination risk", "n": "", "s": "", "t": "radio", "c": [["1", "Low risk"], ["2", "Medium risk"], ["3", "High risk"]]},
-  {"f": "obs_calv_comments", "l": "Comments about the calving area", "n": "", "s": "", "t": "notes"},
-  {"f": "obs_calv_img1", "l": "Photo 1 - the calving area", "n": "", "s": "", "t": "file"},
-  {"f": "obs_calv_img2", "l": "Photo 2 - the calving area", "n": "", "s": "", "t": "file"},
-  {"f": "obs_calv_img3", "l": "Photo 3 - the calving area", "n": "", "s": "", "t": "file"}]},
-{"id":"obs_env_rest_area","name":"Rest area","sub":"Environment walk","q":[
-  {"f": "obs_rest_override:1", "rc": "obs_rest_override", "opt": "1", "t": "gate", "l": "Is there a dedicated rest area on this farm (loafing barn, freestall, dry lot)?", "n": "", "s": "ENVIRONMENT WALK - REST AREA (LOAFING BARN, FREESTALL, DRY LOT)", "c": [["1", "Yes"], ["0", "No"]]},
-  {"f": "obs_rest_gps_lat", "l": "Location of the rest area", "n": "Stand in the area, then tap the button. Works without reception, but can take a minute.", "s": "", "t": "gps", "lat": "obs_rest_gps_lat", "long": "obs_rest_gps_long", "w": () => (false) || (G("obs_rest_override:1")==="1")},
-  {"f": "obs_rest_risk", "l": "Rate the rest area for udder contamination risk", "n": "", "s": "", "t": "radio", "c": [["1", "Low risk"], ["2", "Medium risk"], ["3", "High risk"]], "w": () => (false) || (G("obs_rest_override:1")==="1")},
-  {"f": "obs_rest_comments", "l": "Comments about the rest area", "n": "", "s": "", "t": "notes", "w": () => (false) || (G("obs_rest_override:1")==="1")},
-  {"f": "obs_rest_img1", "l": "Photo 1 - the rest area", "n": "", "s": "", "t": "file", "w": () => (false) || (G("obs_rest_override:1")==="1")},
-  {"f": "obs_rest_img2", "l": "Photo 2 - the rest area", "n": "", "s": "", "t": "file", "w": () => (false) || (G("obs_rest_override:1")==="1")},
-  {"f": "obs_rest_img3", "l": "Photo 3 - the rest area", "n": "", "s": "", "t": "file", "w": () => (false) || (G("obs_rest_override:1")==="1")}]}];
+{"id":"farmer_questionnaire","name":"Farmer interview","sub":"About 1 hour with the farmer","paged":true,"q":[
+  {"f": "interviewer", "l": "Interviewer", "n": "", "s": "INTERVIEWER", "p": "INTERVIEWER", "t": "radio", "c": [["1", "Dini Hapukotuwa"], ["2", "Luke Ingenhoff"], ["3", "Fran Segundo"], ["4", "Nick Goh"], ["5", "Paige Ayton"], ["6", "Sam Rowe"], ["99", "Other"]]},
+  {"f": "interviewer_other", "l": "Interviewer name (if Other)", "n": "", "s": "", "p": "INTERVIEWER", "t": "text", "v": "", "min": "", "max": "", "w": () => (V("interviewer")==="99")},
+  {"f": "interviewer_email_other", "l": "Interviewer email (if Other)", "n": "", "s": "", "p": "INTERVIEWER", "t": "text", "v": "email", "min": "", "max": "", "w": () => (V("interviewer")==="99")},
+  {"f": "consent_intro", "l": "Before we begin, I will go through the participant information sheet and consent form with you.\n\n[Read over the information sheet, or let the farmer read it and the consent form. The paper forms are in the investigation box. If there is reception, the farmer can scan the QR code on card 1 and give consent on their phone.]", "n": "", "s": "CONSENT", "p": "CONSENT", "t": "info"},
+  {"f": "consent_given", "l": "Has the participant read the participant information statement and given consent to take part?", "n": "", "s": "", "p": "CONSENT", "t": "radio", "c": [["1", "Yes"], ["0", "No"]]},
+  {"f": "consent_date", "l": "Date consent obtained", "n": "", "s": "", "p": "CONSENT", "t": "date", "w": () => (V("consent_given")==="1")},
+  {"f": "consent_form", "l": "Upload signed consent form / photo", "n": "", "s": "", "p": "CONSENT", "t": "file", "w": () => (V("consent_given")==="1")},
+  {"f": "contact_name", "l": "Name of person interviewed", "n": "", "s": "FARMER AND CONTACT DETAILS", "p": "FARMER AND CONTACT DETAILS", "t": "text", "v": "", "min": "", "max": ""},
+  {"f": "contact_role", "l": "Role on farm", "n": "", "s": "", "p": "FARMER AND CONTACT DETAILS", "t": "radio", "c": [["1", "Owner"], ["2", "Share farmer"], ["3", "Manager / herd manager"], ["4", "Employee / milker"], ["5", "Other"]]},
+  {"f": "contact_role_other", "l": "Please specify role", "n": "", "s": "", "p": "FARMER AND CONTACT DETAILS", "t": "text", "v": "", "min": "", "max": "", "w": () => (V("contact_role")==="5")},
+  {"f": "vet_is_lvs", "l": "Is LVS your main herd veterinary provider?", "n": "", "s": "", "p": "FARMER AND CONTACT DETAILS", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]]},
+  {"f": "vet_name", "l": "Who is your main herd veterinarian?", "n": "", "s": "", "p": "FARMER AND CONTACT DETAILS", "t": "text", "v": "", "min": "", "max": "", "w": () => (V("vet_is_lvs")==="0")},
+  {"f": "vet_practice", "l": "Veterinary practice", "n": "", "s": "", "p": "FARMER AND CONTACT DETAILS", "t": "text", "v": "", "min": "", "max": "", "w": () => (V("vet_is_lvs")==="0")},
+  {"f": "feed_system", "l": "Predominant feeding system", "n": "", "s": "", "p": "FARMER AND CONTACT DETAILS", "t": "radio", "c": [["1", "Grazing with low to moderate grain and concentrates (<=1.5 t DM/cow/year, approx. less than 5 kg/cow/day)"], ["2", "Grazing with high grain and concentrates (>1.6 t DM/cow/year, approx. more than 5 kg/cow/day)"], ["3", "Grazing with a partial mixed ration (PMR) fed daily"], ["4", "Hybrid system, using grazing and total mixed ration (TMR) strategically across the year"], ["5", "Total mixed ration (TMR)"]]},
+  {"f": "milking_freq", "l": "Milking frequency", "n": "", "s": "HERD RECORDING AND MILKING STAFF", "p": "HERD RECORDING AND MILKING STAFF", "t": "radio", "c": [["1", "Twice a day, all year"], ["2", "Three times a day (all or part of the year)"], ["3", "Automatic milking system (voluntary)"]]},
+  {"f": "milking_freq_detail", "l": "Describe when the herd is milked other than twice a day", "n": "", "s": "", "p": "HERD RECORDING AND MILKING STAFF", "t": "notes", "w": () => (V("milking_freq")!=="1")},
+  {"f": "herd_avg_6mo", "l": "On average, how many cows have been milking over the last 6 months?", "n": "Average, not peak. Used to work out how many times each liner has been used.", "s": "", "p": "HERD RECORDING AND MILKING STAFF", "t": "text", "v": "integer", "min": "1", "max": "5000"},
+  {"f": "herd_test_freq", "l": "How often is the herd herd-tested?", "n": "aka Herd Recording", "s": "", "p": "HERD RECORDING AND MILKING STAFF", "t": "radio", "c": [["1", "Not herd tested"], ["2", "Fewer than 4 times per year"], ["3", "4-6 times per year"], ["4", "More than 6 times per year"], ["5", "In-line SCC metering used instead of / as well as herd test"]]},
+  {"f": "staff_employed", "l": "Do you employ milking staff (other than family/owners)?", "n": "", "s": "", "p": "HERD RECORDING AND MILKING STAFF", "t": "radio", "c": [["1", "Yes"], ["0", "No"]]},
+  {"f": "n_operators_per_milking", "l": "How many operators are in the shed at each milking?", "n": "", "s": "", "p": "HERD RECORDING AND MILKING STAFF", "t": "text", "v": "integer", "min": "1", "max": "30"},
+  {"f": "staff_cupson_course", "l": "Have the milking staff on shift today attended a training course on milking (Milking and Mastitis Management, or Cups On Cups Off) in the past 2 years?", "n": "", "s": "", "p": "HERD RECORDING AND MILKING STAFF", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["3", "Some of them"], ["99", "Don't know"]]},
+  {"f": "concern_outcomes", "l": "Which mastitis outcomes are most concerning to you? (select all that apply)", "n": "SHOW CARD 2. This is about the burden of mastitis, not management challenges (e.g., hot weather, dirty teats, staff protocols). If the farmer says \"hot weather causing mastitis\", then ask - what does the hot weather lead to? Clinical cases, factory penalties, dead cows etc.", "s": "FARMER PRIORITIES AND PERCEIVED CHALLENGES", "p": "FARMER PRIORITIES AND PERCEIVED CHALLENGES", "t": "checkbox", "c": [["1", "Factory penalties from high SCC"], ["2", "Factory penalties from high bacteria counts"], ["3", "Cows dying because of mastitis"], ["4", "Cows being culled because of mastitis"], ["5", "Money spent on mastitis treatments"], ["6", "Production losses from mastitis"], ["7", "Too many clinical cases"], ["8", "Other"]]},
+  {"f": "concern_outcomes_other", "l": "Please specify other concerning outcome", "n": "", "s": "", "p": "FARMER PRIORITIES AND PERCEIVED CHALLENGES", "t": "text", "v": "", "min": "", "max": "", "w": () => (C("concern_outcomes","8"))},
+  {"f": "concern_top", "l": "Of those, which is the single biggest concern?", "n": "SHOW CARD 2.", "s": "", "p": "FARMER PRIORITIES AND PERCEIVED CHALLENGES", "t": "radio", "c": [["1", "Factory penalties from high SCC"], ["2", "Factory penalties from high bacteria counts"], ["3", "Cows dying because of mastitis"], ["4", "Cows being culled because of mastitis"], ["5", "Money spent on mastitis treatments"], ["6", "Production losses from mastitis"], ["7", "Too many clinical cases"], ["8", "Other"]]},
+  {"f": "bmscc_penalty_12mo", "l": "Have you incurred any BMSCC penalties in the last 12 months?", "n": "", "s": "", "p": "FARMER PRIORITIES AND PERCEIVED CHALLENGES", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]]},
+  {"f": "challenge_nmc", "l": "Thinking about mastitis control on your farm, which of these areas do you find most challenging to do well? (select all that apply)", "n": "SHOW CARD 3. NMC Recommended Mastitis Control Program categories 1-7", "s": "", "p": "FARMER PRIORITIES AND PERCEIVED CHALLENGES", "t": "checkbox", "c": [["1", "Setting udder health goals, monitoring and using data"], ["2", "Managing the cow's environment"], ["3", "Maintaining best practice milking procedures (teat prep, disinfection, cups on/off)"], ["4", "Maintenance and use of milking equipment"], ["5", "Management of clinical mastitis during lactation (detection, treatment, culling decisions)"], ["6", "Best practice dry cow management"], ["7", "Herd biosecurity"]]},
+  {"f": "challenge_nmc_top", "l": "Which ONE of those is the biggest challenge?", "n": "SHOW CARD 3.", "s": "", "p": "FARMER PRIORITIES AND PERCEIVED CHALLENGES", "t": "radio", "c": [["1", "Setting udder health goals, monitoring and using data"], ["2", "Managing the cow's environment"], ["3", "Maintaining best practice milking procedures (teat prep, disinfection, cups on/off)"], ["4", "Maintenance and use of milking equipment"], ["5", "Management of clinical mastitis during lactation (detection, treatment, culling decisions)"], ["6", "Best practice dry cow management"], ["7", "Herd biosecurity"]]},
+  {"f": "challenge_comment", "l": "Why is that the biggest challenge?", "n": "Optional. Record as much detail as the farmer offers.", "s": "", "p": "FARMER PRIORITIES AND PERCEIVED CHALLENGES", "t": "notes"},
+  {"f": "project_suggestions", "l": "What do you think the Dairy UP Mastitis Project should investigate?", "n": "The Dairy UP project is a 5-year research project with Univeristy of Sydney, funded by Dairy Australia. We (the researchers) want to know what you (farmer) think we should focus on. Ask open-ended first, before showing the lists below", "s": "", "p": "FARMER PRIORITIES AND PERCEIVED CHALLENGES", "t": "notes"},
+  {"f": "project_problems", "l": "Below is a list of problems. Select the TWO most important problems you would like to see investigated.", "n": "SHOW CARD 4. Select a maximum of two. Add anything else below.", "s": "", "p": "FARMER PRIORITIES AND PERCEIVED CHALLENGES", "t": "checkbox", "c": [["1", "Environmental mastitis in summer or wet conditions"], ["2", "Flooding and extreme weather events"], ["3", "Heat stress"], ["4", "Poor udder hygiene (mud and manure)"], ["5", "Severe (toxic) mastitis"], ["6", "Management of bedding material"], ["7", "Mycoplasma mastitis"], ["8", "Klebsiella mastitis"], ["9", "Contagious spread of mastitis pathogens in the dairy"], ["10", "Springer and calving paddock management"], ["11", "High producing cows at dry-off"], ["12", "Detection of clinical cases"], ["13", "Milking machine issues and teat damage"], ["14", "Delayed milk ejection and milking routines"], ["15", "Poor treatment outcomes for clinical mastitis"], ["16", "Repeat cases and chronic high SCC cows"], ["17", "Clinical cases or high SCC in heifers at first calving"], ["18", "High antibiotic use, including 'superuser' cows"], ["19", "Other"]], "top": 2},
+  {"f": "project_problems_other", "l": "Any other problems you would like investigated?", "n": "", "s": "", "p": "FARMER PRIORITIES AND PERCEIVED CHALLENGES", "t": "text", "v": "", "min": "", "max": "", "w": () => (C("project_problems","19"))},
+  {"f": "project_solutions", "l": "Below is a list of possible solutions. Select the TWO solutions you would most like to see investigated.", "n": "SHOW CARD 5. Select a maximum of two. Add anything else below.", "s": "", "p": "FARMER PRIORITIES AND PERCEIVED CHALLENGES", "t": "checkbox", "c": [["1", "Vaccines for mastitis prevent"], ["2", "Tools to reduce milk yield at dry-off"], ["3", "Novel dry-off technologies"], ["4", "Pre-milking teat disinfection"], ["5", "Automatic teat spray systems or teat disinfection machines"], ["6", "Internal teat sealants"], ["7", "Selective dry cow therapy"], ["8", "Artificial intellengence to decide which mastitis cases need treatment"], ["9", "Rapid on-farm tests to decide which mastitis cases need treatment"], ["10", "StaphGold (Staph aureus milk ELISA) test"], ["11", "Strain typing of mastitis cases to tell contagious from environmental outbreaks"], ["12", "In-line meters (SCC or conductivity) to guide treatment decisions"], ["13", "Targeted management of antibiotic 'superuser' cows"], ["14", "Multivitamin injections"], ["15", "Heat stress management in dry cows"], ["16", "Heat stress management in lactating cows"], ["17", "Other"]], "top": 2},
+  {"f": "project_solutions_other", "l": "Any other solutions you would like investigated?", "n": "", "s": "", "p": "FARMER PRIORITIES AND PERCEIVED CHALLENGES", "t": "text", "v": "", "min": "", "max": "", "w": () => (C("project_solutions","16"))},
+  {"f": "parlour_type", "l": "What type of milking parlour do you have?", "n": "", "s": "MILKING PARLOUR", "p": "MILKING PARLOUR", "t": "radio", "c": [["1", "Herringbone or parallel - swing-over"], ["2", "Herringbone or parallel - double-up"], ["3", "Rotary"], ["4", "Automatic milking system (robots)"], ["5", "Other"]]},
+  {"f": "parlour_type_other", "l": "Please specify parlour type", "n": "", "s": "", "p": "MILKING PARLOUR", "t": "text", "v": "", "min": "", "max": "", "w": () => (V("parlour_type")==="5")},
+  {"f": "n_units", "l": "Number of milking units (clusters) in TOTAL", "n": "The total number of clusters on the plant.", "s": "", "p": "MILKING PARLOUR", "t": "text", "v": "integer", "min": "1", "max": "200"},
+  {"f": "n_units_check_so", "l": "Recording check - this appears for every swing-over parlour and does not mean anything looks wrong.\nYou have entered [n_units] units. On a swing-over the clusters swing between both sides, so a '[n_units] a side' swing-over has [n_units] units in total, not [n_units_doubled].", "n": "", "s": "", "p": "MILKING PARLOUR", "t": "info", "w": () => (V("parlour_type")==="1")},
+  {"f": "n_units_check", "l": "Recording check - this appears for every double-up parlour and does not mean anything looks wrong.\nYou have entered [n_units] units in total, which is [n_units_per_side] a side. On a double-up each side has its own clusters, so if the farmer described it as '[n_units] a side', the total is [n_units_doubled] and the number above needs changing.", "n": "", "s": "", "p": "MILKING PARLOUR", "t": "info", "w": () => (V("parlour_type")==="2")},
+  {"f": "milkline_position", "l": "Milk line position", "n": "Measured from the platform the cows stand on, not the pit floor. If the farmer is unsure, choose 'check later' and it will be asked again at the milking observation.", "s": "", "p": "MILKING PARLOUR", "t": "radio", "c": [["1", "High line - milk line more than 1.2 m above the cow platform"], ["2", "Mid line - milk line 0 to 1.2 m above the cow platform"], ["3", "Low line - milk line below the cow platform (rotaries are usually low line)"], ["99", "Don't know - check later"]]},
+  {"f": "parlour_age", "l": "Approximately what year was the plant installed or last substantially upgraded?", "n": "", "s": "", "p": "MILKING PARLOUR", "t": "text", "v": "integer", "min": "1900", "max": "2030"},
+  {"f": "mm_last_test_date", "l": "Date of the most recent milking machine test", "n": "Leave blank if the machine has never been tested or the date is not known", "s": "MILKING MACHINE TESTING AND RUBBERWARE", "p": "MILKING MACHINE TESTING AND RUBBERWARE", "t": "date"},
+  {"f": "mm_test_ammta", "l": "Was the most recent test done by an AMMTA-accredited technician?", "n": "", "s": "", "p": "MILKING MACHINE TESTING AND RUBBERWARE", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]]},
+  {"f": "mm_test_type", "l": "What type of test was done? (select all that apply)", "n": "", "s": "", "p": "MILKING MACHINE TESTING AND RUBBERWARE", "t": "checkbox", "c": [["1", "Dry test"], ["2", "Milking-time / performance test"], ["99", "Don't know"]]},
+  {"f": "mm_test_report", "l": "Is a copy of the test report available on farm?", "n": "", "s": "", "p": "MILKING MACHINE TESTING AND RUBBERWARE", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]]},
+  {"f": "mm_test_image_1", "l": "Upload machine test page 1", "n": "", "s": "", "p": "MILKING MACHINE TESTING AND RUBBERWARE", "t": "file", "w": () => (V("mm_test_report")==="1")},
+  {"f": "mm_test_image_2", "l": "Upload machine test page 2", "n": "", "s": "", "p": "MILKING MACHINE TESTING AND RUBBERWARE", "t": "file", "w": () => (V("mm_test_report")==="1")},
+  {"f": "mm_test_image_3", "l": "Upload machine test page 3", "n": "", "s": "", "p": "MILKING MACHINE TESTING AND RUBBERWARE", "t": "file", "w": () => (V("mm_test_report")==="1")},
+  {"f": "mm_test_image_4", "l": "Upload machine test page 4", "n": "", "s": "", "p": "MILKING MACHINE TESTING AND RUBBERWARE", "t": "file", "w": () => (V("mm_test_report")==="1")},
+  {"f": "liner_type", "l": "Liner material", "n": "", "s": "", "p": "MILKING MACHINE TESTING AND RUBBERWARE", "t": "radio", "c": [["1", "Rubber"], ["2", "Silicone"], ["3", "Other"], ["99", "Don't know"]]},
+  {"f": "liner_type_other", "l": "Describe liner type", "n": "", "s": "", "p": "MILKING MACHINE TESTING AND RUBBERWARE", "t": "text", "v": "", "min": "", "max": "", "w": () => (V("liner_type")==="3")},
+  {"f": "liner_last_change_date", "l": "When were the liners last replaced?", "n": "", "s": "", "p": "MILKING MACHINE TESTING AND RUBBERWARE", "t": "date"},
+  {"f": "liner_change_basis", "l": "What triggers liner replacement?", "n": "", "s": "", "p": "MILKING MACHINE TESTING AND RUBBERWARE", "t": "radio", "c": [["1", "Number of milkings"], ["2", "Set calendar interval"], ["3", "When they look worn or start failing"], ["4", "Other"], ["99", "No set rule"]]},
+  {"f": "liner_change_interval", "l": "What interval is used? (state milkings or months)", "n": "", "s": "", "p": "MILKING MACHINE TESTING AND RUBBERWARE", "t": "text", "v": "", "min": "", "max": "", "w": () => (V("liner_change_basis")==="1") || (V("liner_change_basis")==="2")},
+  {"f": "mm_wash_analysis", "l": "Has a plant wash / chemical analysis been done in the last 12 months?", "n": "A wash analysis is when a chemical company rep or machine technician attends a wash cycle and measures water temperature and chemical concentration, not just a visual check.", "s": "", "p": "MILKING MACHINE TESTING AND RUBBERWARE", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]]},
+  {"f": "postdip_used", "l": "Do you apply post-milking teat disinfectant?", "n": "", "s": "POST-MILKING TEAT DISINFECTION", "p": "POST-MILKING TEAT DISINFECTION", "t": "radio", "c": [["1", "Yes"], ["0", "No"]]},
+  {"f": "postdip_brand", "l": "Brand name of the post-milking teat disinfectant currently in use", "n": "", "s": "", "p": "POST-MILKING TEAT DISINFECTION", "t": "text", "v": "", "min": "", "max": "", "w": () => (V("postdip_used")==="1")},
+  {"f": "postdip_type", "l": "Product type", "n": "", "s": "", "p": "POST-MILKING TEAT DISINFECTION", "t": "radio", "c": [["1", "Ready-to-use"], ["2", "Concentrate, mixed manually"], ["3", "Concentrate, automatic / self-mixing system"], ["99", "Don't know"]], "w": () => (V("postdip_used")==="1")},
+  {"f": "postdip_mix_conc", "l": "Parts concentrate", "n": "", "s": "", "p": "POST-MILKING TEAT DISINFECTION", "t": "text", "v": "number", "min": "0", "max": "1000", "w": () => (V("postdip_type")==="2") || (V("postdip_type")==="3")},
+  {"f": "postdip_mix_water", "l": "Parts water", "n": "", "s": "", "p": "POST-MILKING TEAT DISINFECTION", "t": "text", "v": "number", "min": "0", "max": "1000", "w": () => (V("postdip_type")==="2") || (V("postdip_type")==="3")},
+  {"f": "postdip_water_source", "l": "What water source is used for mixing?", "n": "", "s": "", "p": "POST-MILKING TEAT DISINFECTION", "t": "radio", "c": [["1", "Tank / rainwater"], ["2", "Town / reticulated"], ["3", "Bore"], ["4", "Spring"], ["5", "River"], ["6", "Channel or dam"], ["7", "Other"], ["99", "Don't know"]], "w": () => (V("postdip_type")==="2") || (V("postdip_type")==="3")},
+  {"f": "postdip_water_source_other", "l": "Please specify water source", "n": "", "s": "", "p": "POST-MILKING TEAT DISINFECTION", "t": "text", "v": "", "min": "", "max": "", "w": () => (V("postdip_water_source")==="7")},
+  {"f": "postdip_water_hot", "l": "Does the mixing water come via the hot water service?", "n": "", "s": "", "p": "POST-MILKING TEAT DISINFECTION", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]], "w": () => (V("postdip_type")==="2") || (V("postdip_type")==="3")},
+  {"f": "postdip_water_treated", "l": "Is the mixing water treated with any chemicals?", "n": "", "s": "", "p": "POST-MILKING TEAT DISINFECTION", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]], "w": () => (V("postdip_type")==="2") || (V("postdip_type")==="3")},
+  {"f": "postdip_water_treat_detail", "l": "What treatment is used?", "n": "", "s": "", "p": "POST-MILKING TEAT DISINFECTION", "t": "text", "v": "", "min": "", "max": "", "w": () => (V("postdip_water_treated")==="1")},
+  {"f": "postdip_water_test_hard", "l": "Has the water been tested for hardness?", "n": "Hardness matters most for chlorhexidine: should not exceed 200 ppm CaCO3, and effectiveness may start to decline above 20 ppm. Acid anionics: not above 400 ppm. (Countdown Technote 7, Feb 2003)", "s": "", "p": "POST-MILKING TEAT DISINFECTION", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]], "w": () => (V("postdip_type")==="2") || (V("postdip_type")==="3")},
+  {"f": "postdip_water_test_bact", "l": "Has the water been tested for bacterial counts?", "n": "", "s": "", "p": "POST-MILKING TEAT DISINFECTION", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]], "w": () => (V("postdip_type")==="2") || (V("postdip_type")==="3")},
+  {"f": "postdip_water_test_alk", "l": "Has the water been tested for alkalinity?", "n": "Alkalinity matters most for iodine: should not exceed 500 ppm CaCO3. Acid anionics: not above 900 ppm. Alkalinity above 500 ppm greatly reduces the concentration of active. (Countdown Technote 7, Feb 2003)", "s": "", "p": "POST-MILKING TEAT DISINFECTION", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]], "w": () => (V("postdip_type")==="2") || (V("postdip_type")==="3")},
+  {"f": "postdip_vol_known", "l": "Do you know how many L of post-milking disinfectant is used per milking?", "n": "Used to estimate volume used per cow", "s": "", "p": "POST-MILKING TEAT DISINFECTION", "t": "radio", "c": [["1", "Yes"], ["0", "No"]], "w": () => (V("postdip_used")==="1")},
+  {"f": "postdip_vol_per_milking", "l": "Volume used per milking (litres of ready-to-use mix)", "n": "", "s": "", "p": "POST-MILKING TEAT DISINFECTION", "t": "text", "v": "number", "min": "0", "max": "500", "w": () => (V("postdip_vol_known")==="1")},
+  {"f": "predip_whole_herd", "l": "Do you carry out whole-herd pre-milking teat preparation?", "n": "Include washing without disinfectant as 'pre-milking teat disinfection'", "s": "PRE-MILKING TEAT PREPARATION AND DISINFECTION", "p": "PRE-MILKING TEAT PREPARATION AND DISINFECTION", "t": "radio", "c": [["1", "Yes"], ["0", "No"]]},
+  {"f": "predip_months", "l": "For how many months of the year is the whole-herd routine used?", "n": "", "s": "", "p": "PRE-MILKING TEAT PREPARATION AND DISINFECTION", "t": "text", "v": "integer", "min": "0", "max": "12", "w": () => (V("predip_whole_herd")==="1")},
+  {"f": "predip_all_milkings", "l": "Is the routine used at every milking?", "n": "", "s": "", "p": "PRE-MILKING TEAT PREPARATION AND DISINFECTION", "t": "radio", "c": [["1", "Yes, every milking"], ["0", "No, only at some milkings"], ["99", "Don't know"]], "w": () => (V("predip_whole_herd")==="1")},
+  {"f": "predip_which_milkings", "l": "Which milkings is it used at?", "n": "", "s": "", "p": "PRE-MILKING TEAT PREPARATION AND DISINFECTION", "t": "text", "v": "", "min": "", "max": "", "w": () => (V("predip_all_milkings")==="0")},
+  {"f": "predip_partial", "l": "Do you carry out partial-herd pre-milking teat preparation?", "n": "", "s": "", "p": "PRE-MILKING TEAT PREPARATION AND DISINFECTION", "t": "radio", "c": [["1", "Yes"], ["0", "No"]], "w": () => (V("predip_whole_herd")==="0")},
+  {"f": "predip_partial_which", "l": "Which cows are prepped?", "n": "", "s": "", "p": "PRE-MILKING TEAT PREPARATION AND DISINFECTION", "t": "notes", "w": () => (V("predip_partial")==="1")},
+  {"f": "prep_step_1", "l": "Step 1", "n": "", "s": "PRE-MILKING PREP ROUTINE - ORDER OF STEPS. Record each step in the order it actually happens. Repeat a step if it is done more than once (e.g. wipe, then dip, then wipe again). Leave the next box blank once the routine is finished.", "p": "PRE-MILKING PREP ROUTINE - ORDER OF STEPS. Record each step in the order it actually happens. Repeat a step if it is done more than once (e.g. wipe, then dip, then wipe again). Leave the next box blank once the routine is finished.", "t": "select", "c": [["1", "Teat disinfectant - sprayed"], ["2", "Teat disinfectant - dip cup"], ["3", "Water used to wash teats"], ["4", "Teats wiped with a cloth towel"], ["5", "Teats wiped with a paper towel"], ["6", "Automatic teat scrubber"], ["7", "Foremilk stripped"], ["8", "Other"], ["9", "Prep finished - no further steps"]], "w": () => (V("predip_whole_herd")==="1") || (V("predip_partial")==="1")},
+  {"f": "prep_step_2", "l": "Step 2", "n": "", "s": "", "p": "PRE-MILKING PREP ROUTINE - ORDER OF STEPS. Record each step in the order it actually happens. Repeat a step if it is done more than once (e.g. wipe, then dip, then wipe again). Leave the next box blank once the routine is finished.", "t": "select", "c": [["1", "Teat disinfectant - sprayed"], ["2", "Teat disinfectant - dip cup"], ["3", "Water used to wash teats"], ["4", "Teats wiped with a cloth towel"], ["5", "Teats wiped with a paper towel"], ["6", "Automatic teat scrubber"], ["7", "Foremilk stripped"], ["8", "Other"], ["9", "Prep finished - no further steps"]], "w": () => (V("prep_step_1")!=="") && (V("prep_step_1")!=="9")},
+  {"f": "prep_step_3", "l": "Step 3", "n": "", "s": "", "p": "PRE-MILKING PREP ROUTINE - ORDER OF STEPS. Record each step in the order it actually happens. Repeat a step if it is done more than once (e.g. wipe, then dip, then wipe again). Leave the next box blank once the routine is finished.", "t": "select", "c": [["1", "Teat disinfectant - sprayed"], ["2", "Teat disinfectant - dip cup"], ["3", "Water used to wash teats"], ["4", "Teats wiped with a cloth towel"], ["5", "Teats wiped with a paper towel"], ["6", "Automatic teat scrubber"], ["7", "Foremilk stripped"], ["8", "Other"], ["9", "Prep finished - no further steps"]], "w": () => (V("prep_step_2")!=="") && (V("prep_step_2")!=="9")},
+  {"f": "prep_step_4", "l": "Step 4", "n": "", "s": "", "p": "PRE-MILKING PREP ROUTINE - ORDER OF STEPS. Record each step in the order it actually happens. Repeat a step if it is done more than once (e.g. wipe, then dip, then wipe again). Leave the next box blank once the routine is finished.", "t": "select", "c": [["1", "Teat disinfectant - sprayed"], ["2", "Teat disinfectant - dip cup"], ["3", "Water used to wash teats"], ["4", "Teats wiped with a cloth towel"], ["5", "Teats wiped with a paper towel"], ["6", "Automatic teat scrubber"], ["7", "Foremilk stripped"], ["8", "Other"], ["9", "Prep finished - no further steps"]], "w": () => (V("prep_step_3")!=="") && (V("prep_step_3")!=="9")},
+  {"f": "prep_step_5", "l": "Step 5", "n": "", "s": "", "p": "PRE-MILKING PREP ROUTINE - ORDER OF STEPS. Record each step in the order it actually happens. Repeat a step if it is done more than once (e.g. wipe, then dip, then wipe again). Leave the next box blank once the routine is finished.", "t": "select", "c": [["1", "Teat disinfectant - sprayed"], ["2", "Teat disinfectant - dip cup"], ["3", "Water used to wash teats"], ["4", "Teats wiped with a cloth towel"], ["5", "Teats wiped with a paper towel"], ["6", "Automatic teat scrubber"], ["7", "Foremilk stripped"], ["8", "Other"], ["9", "Prep finished - no further steps"]], "w": () => (V("prep_step_4")!=="") && (V("prep_step_4")!=="9")},
+  {"f": "prep_step_6", "l": "Step 6", "n": "", "s": "", "p": "PRE-MILKING PREP ROUTINE - ORDER OF STEPS. Record each step in the order it actually happens. Repeat a step if it is done more than once (e.g. wipe, then dip, then wipe again). Leave the next box blank once the routine is finished.", "t": "select", "c": [["1", "Teat disinfectant - sprayed"], ["2", "Teat disinfectant - dip cup"], ["3", "Water used to wash teats"], ["4", "Teats wiped with a cloth towel"], ["5", "Teats wiped with a paper towel"], ["6", "Automatic teat scrubber"], ["7", "Foremilk stripped"], ["8", "Other"], ["9", "Prep finished - no further steps"]], "w": () => (V("prep_step_5")!=="") && (V("prep_step_5")!=="9")},
+  {"f": "prep_routine_other", "l": "Please describe the 'Other' step(s) used", "n": "", "s": "", "p": "PRE-MILKING PREP ROUTINE - ORDER OF STEPS. Record each step in the order it actually happens. Repeat a step if it is done more than once (e.g. wipe, then dip, then wipe again). Leave the next box blank once the routine is finished.", "t": "text", "v": "", "min": "", "max": "", "w": () => (V("prep_step_1")==="8") || (V("prep_step_2")==="8") || (V("prep_step_3")==="8") || (V("prep_step_4")==="8") || (V("prep_step_5")==="8") || (V("prep_step_6")==="8")},
+  {"f": "prep_scrubber_brand", "l": "Which brand or supplier of automatic teat scrubber is used?", "n": "", "s": "", "p": "PRE-MILKING PREP ROUTINE - ORDER OF STEPS. Record each step in the order it actually happens. Repeat a step if it is done more than once (e.g. wipe, then dip, then wipe again). Leave the next box blank once the routine is finished.", "t": "text", "v": "", "min": "", "max": "", "w": () => (V("prep_step_1")==="6") || (V("prep_step_2")==="6") || (V("prep_step_3")==="6") || (V("prep_step_4")==="6") || (V("prep_step_5")==="6") || (V("prep_step_6")==="6")},
+  {"f": "predip_same_as_post", "l": "Is the pre-milking product the same as the post-milking product?", "n": "", "s": "", "p": "PRE-MILKING PREP ROUTINE - ORDER OF STEPS. Record each step in the order it actually happens. Repeat a step if it is done more than once (e.g. wipe, then dip, then wipe again). Leave the next box blank once the routine is finished.", "t": "radio", "c": [["1", "Yes - same product"], ["0", "No - a different product"], ["99", "Don't know"]], "w": () => (V("prep_step_1")==="1") || (V("prep_step_1")==="2") || (V("prep_step_2")==="1") || (V("prep_step_2")==="2") || (V("prep_step_3")==="1") || (V("prep_step_3")==="2") || (V("prep_step_4")==="1") || (V("prep_step_4")==="2") || (V("prep_step_5")==="1") || (V("prep_step_5")==="2") || (V("prep_step_6")==="1") || (V("prep_step_6")==="2")},
+  {"f": "predip_mix_same", "l": "Is the pre-milking dip mixed at the same rate as the post-milking dip?", "n": "", "s": "", "p": "PRE-MILKING PREP ROUTINE - ORDER OF STEPS. Record each step in the order it actually happens. Repeat a step if it is done more than once (e.g. wipe, then dip, then wipe again). Leave the next box blank once the routine is finished.", "t": "radio", "c": [["1", "Yes - same mix"], ["0", "No - mixed differently"], ["99", "Don't know"]], "w": () => (V("predip_same_as_post")==="1") && ((V("postdip_type")==="2") || (V("postdip_type")==="3"))},
+  {"f": "predip_brand", "l": "Brand name of the pre-milking teat disinfectant", "n": "", "s": "", "p": "PRE-MILKING PREP ROUTINE - ORDER OF STEPS. Record each step in the order it actually happens. Repeat a step if it is done more than once (e.g. wipe, then dip, then wipe again). Leave the next box blank once the routine is finished.", "t": "text", "v": "", "min": "", "max": "", "w": () => ((V("prep_step_1")==="1") || (V("prep_step_1")==="2") || (V("prep_step_2")==="1") || (V("prep_step_2")==="2") || (V("prep_step_3")==="1") || (V("prep_step_3")==="2") || (V("prep_step_4")==="1") || (V("prep_step_4")==="2") || (V("prep_step_5")==="1") || (V("prep_step_5")==="2") || (V("prep_step_6")==="1") || (V("prep_step_6")==="2")) && (V("predip_same_as_post")!=="1")},
+  {"f": "predip_type", "l": "Pre-milking product type", "n": "", "s": "", "p": "PRE-MILKING PREP ROUTINE - ORDER OF STEPS. Record each step in the order it actually happens. Repeat a step if it is done more than once (e.g. wipe, then dip, then wipe again). Leave the next box blank once the routine is finished.", "t": "radio", "c": [["1", "Ready-to-use"], ["2", "Concentrate, mixed manually"], ["3", "Concentrate, automatic / self-mixing system"], ["99", "Don't know"]], "w": () => ((V("prep_step_1")==="1") || (V("prep_step_1")==="2") || (V("prep_step_2")==="1") || (V("prep_step_2")==="2") || (V("prep_step_3")==="1") || (V("prep_step_3")==="2") || (V("prep_step_4")==="1") || (V("prep_step_4")==="2") || (V("prep_step_5")==="1") || (V("prep_step_5")==="2") || (V("prep_step_6")==="1") || (V("prep_step_6")==="2")) && (V("predip_same_as_post")!=="1")},
+  {"f": "predip_mix_conc", "l": "Parts concentrate", "n": "", "s": "", "p": "PRE-MILKING PREP ROUTINE - ORDER OF STEPS. Record each step in the order it actually happens. Repeat a step if it is done more than once (e.g. wipe, then dip, then wipe again). Leave the next box blank once the routine is finished.", "t": "text", "v": "number", "min": "0", "max": "1000", "w": () => (V("predip_type")==="2") || (V("predip_type")==="3") || (V("predip_mix_same")==="0")},
+  {"f": "predip_mix_water", "l": "Parts water", "n": "", "s": "", "p": "PRE-MILKING PREP ROUTINE - ORDER OF STEPS. Record each step in the order it actually happens. Repeat a step if it is done more than once (e.g. wipe, then dip, then wipe again). Leave the next box blank once the routine is finished.", "t": "text", "v": "number", "min": "0", "max": "1000", "w": () => (V("predip_type")==="2") || (V("predip_type")==="3") || (V("predip_mix_same")==="0")},
+  {"f": "cm_pct_milk_abnormal", "l": "What percentage of clinical mastitis cases in your records (e.g., Treatment Mastitis events in Easydairy) for the last 12 months) have visibly abnormal milk (clots, flecks, chunks, discolouration or wateriness)?", "n": "Enter a whole number 0-100 (best estimate is fine). The typical answer should be 100%, but if the farmer records cases for cows with high SCC or positive RMT, then it is important to know about this.", "s": "CLINICAL MASTITIS - CASE DEFINITION AND DETECTION", "p": "CLINICAL MASTITIS - CASE DEFINITION AND DETECTION", "t": "text", "v": "integer", "min": "0", "max": "100"},
+  {"f": "cm_pct_udder_swelling", "l": "What percentage of clinical mastitis cases (in the last 12 months) have swelling in the udder?", "n": "Enter a whole number 0-100 (best estimate is fine)", "s": "", "p": "CLINICAL MASTITIS - CASE DEFINITION AND DETECTION", "t": "text", "v": "integer", "min": "0", "max": "100"},
+  {"f": "cm_pct_cow_sick", "l": "What percentage of clinical mastitis cases (in the last 12 months) make the cow systemically sick (off feed, fever, down)?", "n": "Enter a whole number 0-100 (best estimate is fine)", "s": "", "p": "CLINICAL MASTITIS - CASE DEFINITION AND DETECTION", "t": "text", "v": "integer", "min": "0", "max": "100"},
+  {"f": "cm_n_cow_died", "l": "How many cows died from clinical mastitis in the past 12 months (best guess - don't lookup records)", "n": "Note that this absolute number, not percentage like the previous questions.", "s": "", "p": "CLINICAL MASTITIS - CASE DEFINITION AND DETECTION", "t": "text", "v": "integer", "min": "0", "max": "250"},
+  {"f": "cm_detect_practices", "l": "Which practices are ROUTINELY used to detect clinical cases? (select all that apply)", "n": "Routinely = every milking or every second milking", "s": "", "p": "CLINICAL MASTITIS - CASE DEFINITION AND DETECTION", "t": "checkbox", "c": [["1", "Visual inspection of the udder"], ["2", "Palpation of suspect quarters"], ["3", "Stripping of suspect quarters"], ["4", "Regular stripping of fresh cows"], ["5", "Routine stripping of the whole herd"], ["6", "Frequent inspection of filter socks"], ["7", "Inline mastitis detectors (conductivity or SCC)"], ["8", "Automated alerts from an AMS"], ["9", "Other"]]},
+  {"f": "cm_detect_other", "l": "Please specify other detection practice", "n": "", "s": "", "p": "CLINICAL MASTITIS - CASE DEFINITION AND DETECTION", "t": "text", "v": "", "min": "", "max": "", "w": () => (C("cm_detect_practices","9"))},
+  {"f": "cm_submitted_vet", "l": "How many clinical mastitis samples were submitted to your vet or another advisor for testing in the last 12 months?", "n": "", "s": "", "p": "CLINICAL MASTITIS - CASE DEFINITION AND DETECTION", "t": "text", "v": "integer", "min": "0", "max": "5000"},
+  {"f": "cm_tested_onfarm", "l": "How many clinical case samples were tested on farm to identify the cause of infection in the last 12 months?", "n": "SHOW CARD 6. Culture, Mastigram or Mastatest only. Does not include SCC, conductivity or RMT testing", "s": "", "p": "CLINICAL MASTITIS - CASE DEFINITION AND DETECTION", "t": "text", "v": "integer", "min": "0", "max": "5000"},
+  {"f": "cmt_pct_antibiotic", "l": "What percentage of clinical mastitis cases were treated with antibiotics in the past 12 months?", "n": "Enter a whole number 0-100 (best estimate is fine).", "s": "CLINICAL MASTITIS - TREATMENT", "p": "CLINICAL MASTITIS - TREATMENT", "t": "text", "v": "integer", "min": "0", "max": "100"},
+  {"f": "cmt_pct_antiinflam", "l": "What percentage of clinical mastitis cases were treated with anti-inflammatories in the past 12 months?", "n": "Enter a whole number 0-100 (best estimate is fine)", "s": "", "p": "CLINICAL MASTITIS - TREATMENT", "t": "text", "v": "integer", "min": "0", "max": "100"},
+  {"f": "cmt_written_protocol", "l": "Do you have a written clinical mastitis protocol from your vet stored on the farm or on a computer/phone?", "n": "", "s": "", "p": "CLINICAL MASTITIS - TREATMENT", "t": "radio", "c": [["1", "Yes - stored on farm or on a device"], ["0", "No"], ["99", "Don't know"]]},
+  {"f": "cmt_guidance_wanted", "l": "Would you like more guidance on how you treat clinical mastitis (for example product choice, number of treatments, withholding periods)?", "n": "", "s": "", "p": "CLINICAL MASTITIS - TREATMENT", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Unsure"]], "w": () => (V("cmt_written_protocol")==="0")},
+  {"f": "cmt_guidance_written", "l": "Would you like that advice in the form of a written protocol?", "n": "", "s": "", "p": "CLINICAL MASTITIS - TREATMENT", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Unsure"]], "w": () => (V("cmt_guidance_wanted")==="1")},
+  {"f": "cmt_protocol_desc", "l": "Outline your current treatment protocol for NON-SEVERE clinical mastitis (mild and moderate cases)", "n": "Product(s), route, duration, and when a cow is escalated or not treated", "s": "", "p": "CLINICAL MASTITIS - TREATMENT", "t": "notes"},
+  {"f": "cmt_protocol_severe", "l": "Outline your current treatment protocol for SEVERE (toxic) clinical mastitis", "n": "Product(s), route, duration, and when a cow is escalated or not treated", "s": "", "p": "CLINICAL MASTITIS - TREATMENT", "t": "notes"},
+  {"f": "cmt_protocol_photo", "l": "Upload a photo of the written protocol", "n": "", "s": "", "p": "CLINICAL MASTITIS - TREATMENT", "t": "file", "w": () => (V("cmt_written_protocol")==="1")},
+  {"f": "cmt_pct_respond", "l": "In your estimation, what percentage of clinical cases (in the last 12 months) treated with antibiotics responded to therapy? I.e., the perceived success rate using antibiotics.", "n": "Enter a whole number 0-100 (best estimate is fine)", "s": "", "p": "CLINICAL MASTITIS - TREATMENT", "t": "text", "v": "integer", "min": "0", "max": "100"},
+  {"f": "cmt_gloves_before", "l": "Gloves changed or disinfected before treatment", "n": "", "s": "CLINICAL MASTITIS - TREATMENT TECHNIQUE. When a case is treated, how often does each of the following happen?", "p": "CLINICAL MASTITIS - TREATMENT TECHNIQUE. When a case is treated, how often does each of the following happen?", "t": "radio", "c": [["3", "Always (>95%)"], ["2", "Sometimes"], ["1", "Rarely (<10%)"]]},
+  {"f": "cmt_strip_before", "l": "Quarter stripped out before infusing antibiotic", "n": "", "s": "", "p": "CLINICAL MASTITIS - TREATMENT TECHNIQUE. When a case is treated, how often does each of the following happen?", "t": "radio", "c": [["3", "Always (>95%)"], ["2", "Sometimes"], ["1", "Rarely (<10%)"]]},
+  {"f": "cmt_milk_out_every", "l": "Quarter milked out fully at every milking", "n": "", "s": "", "p": "CLINICAL MASTITIS - TREATMENT TECHNIQUE. When a case is treated, how often does each of the following happen?", "t": "radio", "c": [["3", "Always (>95%)"], ["2", "Sometimes"], ["1", "Rarely (<10%)"]]},
+  {"f": "cmt_sterilise_teat_end", "l": "Teat end cleaned with alcohol wipes/swabs before infusion", "n": "", "s": "", "p": "CLINICAL MASTITIS - TREATMENT TECHNIQUE. When a case is treated, how often does each of the following happen?", "t": "radio", "c": [["3", "Always (>95%)"], ["2", "Sometimes"], ["1", "Rarely (<10%)"]]},
+  {"f": "cmt_dip_teat_end", "l": "Teat end cleaned with teat dip prior to infusion", "n": "", "s": "", "p": "CLINICAL MASTITIS - TREATMENT TECHNIQUE. When a case is treated, how often does each of the following happen?", "t": "radio", "c": [["3", "Always (>95%)"], ["2", "Sometimes"], ["1", "Rarely (<10%)"]]},
+  {"f": "cmt_hygienic_infusion", "l": "Hygienic (partial) insertion technique used", "n": "", "s": "", "p": "CLINICAL MASTITIS - TREATMENT TECHNIQUE. When a case is treated, how often does each of the following happen?", "t": "radio", "c": [["3", "Always (>95%)"], ["2", "Sometimes"], ["1", "Rarely (<10%)"]]},
+  {"f": "cmt_massage_up", "l": "Treatment massaged up into the udder", "n": "", "s": "", "p": "CLINICAL MASTITIS - TREATMENT TECHNIQUE. When a case is treated, how often does each of the following happen?", "t": "radio", "c": [["3", "Always (>95%)"], ["2", "Sometimes"], ["1", "Rarely (<10%)"]]},
+  {"f": "cmt_postdip_after", "l": "Teat disinfected after treatment", "n": "", "s": "", "p": "CLINICAL MASTITIS - TREATMENT TECHNIQUE. When a case is treated, how often does each of the following happen?", "t": "radio", "c": [["3", "Always (>95%)"], ["2", "Sometimes"], ["1", "Rarely (<10%)"]]},
+  {"f": "cmt_gloves_after", "l": "Gloves changed or disinfected after treatment", "n": "", "s": "", "p": "CLINICAL MASTITIS - TREATMENT TECHNIQUE. When a case is treated, how often does each of the following happen?", "t": "radio", "c": [["3", "Always (>95%)"], ["2", "Sometimes"], ["1", "Rarely (<10%)"]]},
+  {"f": "cmt_full_course", "l": "A full course of treatment is given (treatment not stopped early)", "n": "", "s": "", "p": "CLINICAL MASTITIS - TREATMENT TECHNIQUE. When a case is treated, how often does each of the following happen?", "t": "radio", "c": [["3", "Always (>95%)"], ["2", "Sometimes"], ["1", "Rarely (<10%)"]]},
+  {"f": "bio_cm_milked", "l": "How are cows with clinical mastitis milked?", "n": "", "s": "MILKING ORDER AND BIOSECURITY", "p": "MILKING ORDER AND BIOSECURITY", "t": "radio", "c": [["1", "Milked in the normal order into a test bucket"], ["2", "Drafted and milked last"], ["3", "Managed as a separate hospital herd"], ["4", "Other"]]},
+  {"f": "bio_cm_milked_other", "l": "Please specify", "n": "", "s": "", "p": "MILKING ORDER AND BIOSECURITY", "t": "text", "v": "", "min": "", "max": "", "w": () => (V("bio_cm_milked")==="4")},
+  {"f": "bio_cm_testbucket_cluster", "l": "Does the test bucket have its own separate cluster?", "n": "", "s": "", "p": "MILKING ORDER AND BIOSECURITY", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]], "w": () => (V("bio_cm_milked")==="1")},
+  {"f": "bio_highscc_milked", "l": "How are cows with high SCC or chronic mastitis milked?", "n": "", "s": "", "p": "MILKING ORDER AND BIOSECURITY", "t": "radio", "c": [["0", "Milked as per normal routine"], ["1", "Milked in the normal order into a test bucket"], ["2", "Drafted and milked last"], ["3", "Managed as a separate hospital herd"], ["4", "Other"]]},
+  {"f": "bio_highscc_milked_other", "l": "Please specify", "n": "", "s": "", "p": "MILKING ORDER AND BIOSECURITY", "t": "text", "v": "", "min": "", "max": "", "w": () => (V("bio_highscc_milked")==="4")},
+  {"f": "bio_purch_heifers_12mo", "l": "Have you purchased heifers from another farm in the last 12 months?", "n": "Heifer = Not calved yet", "s": "", "p": "MILKING ORDER AND BIOSECURITY", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]]},
+  {"f": "bio_purch_heifers_5yr", "l": "Have you purchased heifers from another farm in the last 5 years?", "n": "Heifer = Not calved yet", "s": "", "p": "MILKING ORDER AND BIOSECURITY", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]], "w": () => (V("bio_purch_heifers_12mo")==="0") || (V("bio_purch_heifers_12mo")==="99")},
+  {"f": "bio_purch_cows_12mo", "l": "Have you purchased cows from another farm in the last 12 months?", "n": "Cow = Calved at least once before purchase", "s": "", "p": "MILKING ORDER AND BIOSECURITY", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]]},
+  {"f": "bio_purch_cows_5yr", "l": "Have you purchased cows that had already calved at least once from another farm in the last 5 years?", "n": "Cow = Calved at least once before purchase", "s": "", "p": "MILKING ORDER AND BIOSECURITY", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]], "w": () => (V("bio_purch_cows_12mo")==="0") || (V("bio_purch_cows_12mo")==="99")},
+  {"f": "bio_other_herds_milked", "l": "Have you milked cows belonging to another herd in your dairy in the last 5 years?", "n": "", "s": "", "p": "MILKING ORDER AND BIOSECURITY", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]]},
+  {"f": "bio_purch_protocol", "l": "What was done to safeguard against introducing mastitis with purchased cattle, or cattle milked temporarily from another farm? (select all that apply)", "n": "", "s": "", "p": "MILKING ORDER AND BIOSECURITY", "t": "checkbox", "c": [["1", "Bulk milk SCC data requested from the source herd"], ["2", "Individual cow SCC data requested"], ["3", "Milk culture or PCR before or on arrival"], ["4", "Isolated and milked separately on arrival"], ["5", "Nothing specific"], ["6", "Other"]], "w": () => ((V("bio_purch_cows_12mo")==="1") || (V("bio_purch_cows_5yr")==="1") || (V("bio_other_herds_milked")==="1"))},
+  {"f": "bio_purch_prot_hfr", "l": "What was done to safeguard against introducing mastitis with the purchased heifers? (select all that apply)", "n": "", "s": "", "p": "MILKING ORDER AND BIOSECURITY", "t": "checkbox", "c": [["1", "Bulk milk SCC data requested from the source herd"], ["5", "Nothing specific"], ["6", "Other"]], "w": () => ((V("bio_purch_heifers_12mo")==="1") || (V("bio_purch_heifers_5yr")==="1")) && (V("bio_purch_cows_12mo")!=="1") && (V("bio_purch_cows_5yr")!=="1") && (V("bio_other_herds_milked")!=="1")},
+  {"f": "cull_n_12mo", "l": "How many cows have been culled for mastitis or high SCC in the last 12 months?", "n": "An estimate is fine - this is to get a sense of how actively the farmer culls to control mastitis", "s": "CULLING FOR MASTITIS", "p": "CULLING FOR MASTITIS", "t": "text", "v": "integer", "min": "0", "max": "5000"},
+  {"f": "cull_criteria", "l": "How do you decide which cows go? (select all that apply)", "n": "", "s": "", "p": "CULLING FOR MASTITIS", "t": "checkbox", "c": [["1", "Number of clinical cases"], ["2", "Individual cow cell count (herd test)"], ["3", "RMT / CMT result"], ["4", "Conductivity"], ["5", "Culture or PCR result"], ["6", "Chronic or non-responsive quarter"], ["7", "Milk production"], ["8", "Other"]]},
+  {"f": "cull_criteria_other", "l": "Please specify other culling criterion", "n": "", "s": "", "p": "CULLING FOR MASTITIS", "t": "text", "v": "", "min": "", "max": "", "w": () => (C("cull_criteria","8"))},
+  {"f": "env_sprinklers", "l": "Are sprinklers used in the holding yard to cool cows during summer?", "n": "", "s": "ENVIRONMENT AND HEAT ABATEMENT", "p": "ENVIRONMENT AND HEAT ABATEMENT", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]]},
+  {"f": "env_teats_wet", "l": "Are teats wet when cows come into the milking shed after the sprinklers have been used?", "n": "", "s": "", "p": "ENVIRONMENT AND HEAT ABATEMENT", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]], "w": () => (V("env_sprinklers")==="1")},
+  {"f": "env_congregate", "l": "Are there areas where cows congregate that are likely to contaminate udders (under trees, around troughs)?", "n": "", "s": "", "p": "ENVIRONMENT AND HEAT ABATEMENT", "t": "notes"},
+  {"f": "env_feedpad", "l": "Do you use a feedpad?", "n": "A feedpad is an area for FEEDING cows, not resting them. Areas intended for resting (loafing area, compost barn, freestalls) are covered in the next section.", "s": "", "p": "ENVIRONMENT AND HEAT ABATEMENT", "t": "radio", "c": [["1", "Yes"], ["0", "No"]]},
+  {"f": "feedpad_traits", "l": "Which of the following apply to the feedpad? (select all that apply)", "n": "", "s": "", "p": "ENVIRONMENT AND HEAT ABATEMENT", "t": "checkbox", "c": [["1", "Dirt base"], ["2", "Concrete base"], ["3", "Covered / roofed"], ["4", "Not covered"], ["5", "Fans"], ["6", "Sprinklers"], ["7", "Other"]], "w": () => (V("env_feedpad")==="1")},
+  {"f": "feedpad_n_animals", "l": "How many animals use the feedpad in a day?", "n": "", "s": "", "p": "ENVIRONMENT AND HEAT ABATEMENT", "t": "text", "v": "integer", "min": "0", "max": "5000", "w": () => (V("env_feedpad")==="1")},
+  {"f": "feedpad_when", "l": "When is the feedpad used? (select all that apply)", "n": "", "s": "", "p": "ENVIRONMENT AND HEAT ABATEMENT", "t": "checkbox", "c": [["1", "Year-round"], ["2", "Seasonally"], ["3", "At calving"], ["4", "Only in wet weather"], ["5", "Other"]], "w": () => (V("env_feedpad")==="1")},
+  {"f": "feedpad_clean_method", "l": "How is the feedpad cleaned? (select all that apply)", "n": "", "s": "", "p": "ENVIRONMENT AND HEAT ABATEMENT", "t": "checkbox", "c": [["1", "Scraping"], ["2", "Flood washing"], ["3", "Bedding added or tilled"], ["4", "Not cleaned"], ["5", "Other"]], "w": () => (V("env_feedpad")==="1")},
+  {"f": "rest_area_used", "l": "Do you use a dedicated rest area for cows. This includes covered (e.g., compost barn) or not covered (e.g., dry lot)?", "n": "Examples: freestall barn, covered loafing area, dry lot, compost bedded pack barn", "s": "REST AREA / HOUSING", "p": "REST AREA / HOUSING", "t": "radio", "c": [["1", "Yes"], ["0", "No"]]},
+  {"f": "rest_area_type", "l": "What type of housing is it?", "n": "", "s": "", "p": "REST AREA / HOUSING", "t": "radio", "c": [["1", "Freestall barn"], ["2", "Covered loafing area"], ["3", "Dry lot"], ["4", "Other"]], "w": () => (V("rest_area_used")==="1")},
+  {"f": "rest_area_type_other", "l": "Please specify housing type", "n": "", "s": "", "p": "REST AREA / HOUSING", "t": "text", "v": "", "min": "", "max": "", "w": () => (V("rest_area_type")==="4")},
+  {"f": "rest_bedding", "l": "What bedding is used? (select all that apply)", "n": "", "s": "", "p": "REST AREA / HOUSING", "t": "checkbox", "c": [["1", "Sand"], ["2", "Manure solids"], ["3", "Hay or straw"], ["4", "Shavings or sawdust"], ["5", "Mattress or mat"], ["6", "Rubber"], ["7", "No bedding (bare surface)"], ["8", "Other"]], "w": () => (V("rest_area_used")==="1")},
+  {"f": "rest_bedding_other", "l": "Please specify other bedding", "n": "", "s": "", "p": "REST AREA / HOUSING", "t": "text", "v": "", "min": "", "max": "", "w": () => (C("rest_bedding","8"))},
+  {"f": "rest_bedding_composts", "l": "Does the bedding compost?", "n": "", "s": "", "p": "REST AREA / HOUSING", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]], "w": () => (V("rest_area_used")==="1")},
+  {"f": "rest_n_animals", "l": "How many animals use the rest area?", "n": "", "s": "", "p": "REST AREA / HOUSING", "t": "text", "v": "integer", "min": "0", "max": "5000", "w": () => (V("rest_area_used")==="1")},
+  {"f": "rest_use_freq", "l": "How often is the rest area used?", "n": "", "s": "", "p": "REST AREA / HOUSING", "t": "radio", "c": [["1", "Year-round, all day"], ["2", "Year-round, part of the day"], ["3", "Seasonally"], ["4", "Only in hot weather"], ["5", "Only in wet weather"], ["6", "Other"]], "w": () => (V("rest_area_used")==="1")},
+  {"f": "rest_area_m2_est", "l": "Total surface area of the rest area (square metres) - farmer's estimate", "n": "Farmer's estimate, as given. Do not measure or pace it out - the measured value is recorded separately in the observations instrument", "s": "", "p": "REST AREA / HOUSING", "t": "text", "v": "number", "min": "0", "max": "100000", "w": () => (V("rest_area_used")==="1")},
+  {"f": "do_reduce_production", "l": "Are steps taken to reduce individual cow production before dry-off day?", "n": "", "s": "DRY-OFF MANAGEMENT", "p": "DRY-OFF MANAGEMENT", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]]},
+  {"f": "do_reduce_steps", "l": "Which steps are used? (select all that apply)", "n": "", "s": "", "p": "DRY-OFF MANAGEMENT", "t": "checkbox", "c": [["1", "Skip milkings / once a day"], ["2", "Change in diet"], ["3", "Other"]], "w": () => (V("do_reduce_production")==="1")},
+  {"f": "do_reduce_steps_other", "l": "Please specify other step", "n": "", "s": "", "p": "DRY-OFF MANAGEMENT", "t": "text", "v": "", "min": "", "max": "", "w": () => (C("do_reduce_steps","3"))},
+  {"f": "do_pct_antibiotic", "l": "What percentage of dry-offs receive antibiotic dry cow therapy?", "n": "Pregnant cows only, not culls. Whole number 0-100", "s": "", "p": "DRY-OFF MANAGEMENT", "t": "text", "v": "integer", "min": "0", "max": "100"},
+  {"f": "do_no_sdct_reasons", "l": "What are the top TWO reasons you do not carry out selective dry cow therapy?", "n": "SHOW CARD 7. Select a maximum of two", "s": "", "p": "DRY-OFF MANAGEMENT", "t": "checkbox", "c": [["1", "It is too complicated"], ["2", "Concerned it might worsen udder health in my herd"], ["3", "I see no benefit"], ["4", "I haven't really thought about it"], ["5", "Experts have suggested I don't do it"], ["6", "I don't herd test (herd record)"], ["7", "Other"]], "top": 2, "w": () => (V("do_pct_antibiotic")!==""&&+V("do_pct_antibiotic")>90)},
+  {"f": "do_no_sdct_other", "l": "Please specify other reason", "n": "", "s": "", "p": "DRY-OFF MANAGEMENT", "t": "text", "v": "", "min": "", "max": "", "w": () => (C("do_no_sdct_reasons","7"))},
+  {"f": "do_sdct_criteria", "l": "What criteria are used to select the cows that do NOT receive antibiotics?", "n": "", "s": "", "p": "DRY-OFF MANAGEMENT", "t": "notes", "w": () => (V("do_pct_antibiotic")!==""&&+V("do_pct_antibiotic")<90)},
+  {"f": "do_pct_teatseal", "l": "What percentage of dry-offs receive an internal teat sealant or equivalent product?", "n": "Pregnant cows only, not culls. Whole number 0-100", "s": "", "p": "DRY-OFF MANAGEMENT", "t": "text", "v": "integer", "min": "0", "max": "100"},
+  {"f": "do_no_ts_reasons", "l": "What are the top TWO reasons you do not use a teat sealant more widely?", "n": "SHOW CARD 8. Select a maximum of two", "s": "", "p": "DRY-OFF MANAGEMENT", "t": "checkbox", "c": [["1", "It is too expensive"], ["2", "I don't have enough time"], ["3", "Concerned it might worsen udder health in my herd"], ["4", "I used it in the past and didn't see a benefit"], ["5", "I don't see a benefit (haven't used it before)"], ["6", "Experts have suggested I don't use it"], ["7", "I haven't considered it before"], ["8", "Other"]], "top": 2, "w": () => (V("do_pct_teatseal")!==""&&+V("do_pct_teatseal")<50)},
+  {"f": "do_no_ts_other", "l": "Please specify other reason", "n": "", "s": "", "p": "DRY-OFF MANAGEMENT", "t": "text", "v": "", "min": "", "max": "", "w": () => (C("do_no_ts_reasons","8"))},
+  {"f": "do_heifer_teatseal", "l": "Do you routinely use teat sealants in heifers before their first calving?", "n": "", "s": "", "p": "DRY-OFF MANAGEMENT", "t": "radio", "c": [["1", "Yes"], ["0", "No"]]},
+  {"f": "do_pct_heifer_teatseal", "l": "What percentage of heifers are treated with a teat sealant before their first calving?", "n": "Enter a whole number 0-100 (best estimate is fine)", "s": "", "p": "DRY-OFF MANAGEMENT", "t": "text", "v": "integer", "min": "0", "max": "100", "w": () => (V("do_heifer_teatseal")==="1")},
+  {"f": "do_infusion_hygiene", "l": "Are teat ends scrubbed with an alcohol swab before infusing dry cow products?", "n": "", "s": "", "p": "DRY-OFF MANAGEMENT", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]]},
+  {"f": "do_batch_max", "l": "What is the maximum number of cows you have dried off in a single batch?", "n": "The largest batch done in one session, not the usual batch.", "s": "", "p": "DRY-OFF MANAGEMENT", "t": "text", "v": "integer", "min": "1", "max": "2000"},
+  {"f": "do_n_people", "l": "How many people are involved in a single dry-off session?", "n": "Everyone handling cows or infusing, including the person drafting.", "s": "", "p": "DRY-OFF MANAGEMENT", "t": "text", "v": "integer", "min": "1", "max": "30"},
+  {"f": "do_time_after_cups", "l": "How long after cups-off are cows treated?", "n": "Time between the cluster coming off and the dry cow tubes going in.", "s": "", "p": "DRY-OFF MANAGEMENT", "t": "radio", "c": [["1", "Straight away, as each cow finishes milking"], ["2", "Within 30 minutes"], ["3", "30 minutes to 1 hour"], ["4", "1 to 2 hours"], ["5", "More than 2 hours"], ["6", "It varies"], ["99", "Don't know"]]},
+  {"f": "do_postdip_after_tx", "l": "Were teats sprayed or dipped after treatment?", "n": "", "s": "", "p": "DRY-OFF MANAGEMENT", "t": "radio", "c": [["1", "Yes - sprayed"], ["2", "Yes - dipped"], ["0", "No"], ["99", "Don't know"]]},
+  {"f": "do_dry_cm", "l": "Have you had cases of clinical mastitis in dry cows, including any cows that died from mastitis in the dry paddock?", "n": "In the last 12 months.", "s": "", "p": "DRY-OFF MANAGEMENT", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]]},
+  {"f": "do_problems", "l": "Do you think dry-off associated problems (clinical cases or deaths during the dry period) are an issue on your farm?", "n": "", "s": "", "p": "DRY-OFF MANAGEMENT", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]]},
+  {"f": "do_problems_detail", "l": "Describe the dry period problems", "n": "", "s": "", "p": "DRY-OFF MANAGEMENT", "t": "notes", "w": () => (V("do_problems")==="1")},
+  {"f": "calv_location", "l": "Where do cows calve? (select all that apply)", "n": "", "s": "CALVING AND FRESH COW MANAGEMENT", "p": "CALVING AND FRESH COW MANAGEMENT", "t": "checkbox", "c": [["1", "Bedded calving pad"], ["2", "Dedicated calving paddock"], ["3", "Barn or shed"], ["4", "Other"]]},
+  {"f": "calv_n_paddocks", "l": "How many paddocks were used in rotation for calving over the past 3 months?", "n": "", "s": "", "p": "CALVING AND FRESH COW MANAGEMENT", "t": "text", "v": "integer", "min": "0", "max": "100", "w": () => (C("calv_location","2"))},
+  {"f": "calv_typical_cows", "l": "How many cows are typically in the calving area?", "n": "", "s": "", "p": "CALVING AND FRESH COW MANAGEMENT", "t": "text", "v": "integer", "min": "0", "max": "3000"},
+  {"f": "calv_max_cows", "l": "What is the maximum number of cows you have had in the calving area at one time?", "n": "", "s": "", "p": "CALVING AND FRESH COW MANAGEMENT", "t": "text", "v": "integer", "min": "0", "max": "3000"},
+  {"f": "calv_overcrowded", "l": "Does the calving area get overcrowded?", "n": "", "s": "", "p": "CALVING AND FRESH COW MANAGEMENT", "t": "radio", "c": [["1", "Regularly"], ["2", "Sometimes"], ["3", "Never"], ["99", "Not applicable"]]},
+  {"f": "calv_heifers_separate", "l": "Do heifers calve in the same area as the cows?", "n": "", "s": "", "p": "CALVING AND FRESH COW MANAGEMENT", "t": "radio", "c": [["1", "Usually"], ["2", "Sometimes"], ["3", "Never"]]},
+  {"f": "calv_pct_dripping", "l": "What percentage of cows calving in the last 12 months were seen dripping milk before they calved?", "n": "Enter a whole number 0-100 (best estimate is fine)", "s": "", "p": "CALVING AND FRESH COW MANAGEMENT", "t": "text", "v": "integer", "min": "0", "max": "100"},
+  {"f": "calv_dripping_action", "l": "What is done when a cow is seen dripping milk before calving? (select the options that are done as a routine).", "n": "", "s": "", "p": "CALVING AND FRESH COW MANAGEMENT", "t": "checkbox", "c": [["1", "Nothing"], ["2", "Start milking early"], ["3", "Apply teat disinfectant"], ["4", "Other"]], "w": () => (V("calv_pct_dripping")!==""&&+V("calv_pct_dripping")>0)},
+  {"f": "calv_dripping_other", "l": "Please specify other action", "n": "", "s": "", "p": "CALVING AND FRESH COW MANAGEMENT", "t": "text", "v": "", "min": "", "max": "", "w": () => (C("calv_dripping_action","4"))},
+  {"f": "calv_teatspray_pre", "l": "Do you bring dry cows (far-offs or springers) in to spray teats before calving?", "n": "", "s": "", "p": "CALVING AND FRESH COW MANAGEMENT", "t": "radio", "c": [["1", "Yes"], ["0", "No"]]},
+  {"f": "calv_teatspray_freq", "l": "How often are they brought in for teat spraying?", "n": "", "s": "", "p": "CALVING AND FRESH COW MANAGEMENT", "t": "text", "v": "", "min": "", "max": "", "w": () => (V("calv_teatspray_pre")==="1")},
+  {"f": "calv_calf_collection", "l": "How often are calves collected from the calving area?", "n": "", "s": "", "p": "CALVING AND FRESH COW MANAGEMENT", "t": "radio", "c": [["1", "Twice a day or more"], ["2", "Once a day"], ["3", "Every 2 days"], ["4", "Less often"], ["5", "Other"]]},
+  {"f": "calv_pct_heifer_oedema", "l": "What percentage of heifer calvings in the last 12 months had udder oedema (flag) that made milking difficult?", "n": "Enter a whole number 0-100 (best estimate is fine)", "s": "", "p": "CALVING AND FRESH COW MANAGEMENT", "t": "text", "v": "integer", "min": "0", "max": "100"},
+  {"f": "calv_pct_cow_oedema", "l": "What percentage of cow calvings (second or later) in the last 12 months had udder oedema (flag) that made milking difficult?", "n": "Enter a whole number 0-100 (best estimate is fine)", "s": "", "p": "CALVING AND FRESH COW MANAGEMENT", "t": "text", "v": "integer", "min": "0", "max": "100"},
+  {"f": "fresh_milked", "l": "How are fresh cows and heifers milked?", "n": "''Fresh' means the first few days after calving", "s": "", "p": "CALVING AND FRESH COW MANAGEMENT", "t": "radio", "c": [["1", "As a separate herd"], ["2", "With the main herd, milked first"], ["3", "With the main herd, milked last"], ["4", "Into a test bucket"], ["5", "No special management"]]},
+  {"f": "fresh_mixed_hospital", "l": "Is the fresh cow group mixed in with the hospital herd?", "n": "", "s": "", "p": "CALVING AND FRESH COW MANAGEMENT", "t": "radio", "c": [["1", "Yes"], ["0", "No"]], "w": () => (V("fresh_milked")==="1")},
+  {"f": "fresh_first_milk_timing", "l": "How soon after calving are cows first milked?", "n": "", "s": "", "p": "CALVING AND FRESH COW MANAGEMENT", "t": "radio", "c": [["1", "Within 12 hours"], ["2", "12-24 hours"], ["3", "More than 24 hours"], ["4", "Varies"]]}]},
+{"id":"obs_teat_dip_storage","name":"Teat dip storage","sub":"Before milking","paged":false,"q":[
+  {"f": "obs_dip_override:1", "rc": "obs_dip_override", "opt": "1", "t": "gate", "l": "Is a post-milking teat dip used on this farm?", "n": "", "s": "TEAT DIP STORAGE AREA - BEFORE MILKING", "p": "TEAT DIP STORAGE AREA - BEFORE MILKING", "c": [["1", "Yes"], ["0", "No"]], "w": () => (V("postdip_used")!=="1"), "alt": () => !(V("postdip_used")===""), "an": "The farmer's interview answers say no. Answer from what you can see."},
+  {"f": "obs_dip_override:2", "rc": "obs_dip_override", "opt": "2", "t": "gate", "l": "Is a pre-milking teat dip used on this farm?", "n": "", "s": "", "p": "TEAT DIP STORAGE AREA - BEFORE MILKING", "c": [["1", "Yes"], ["0", "No"]], "w": () => (V("predip_type")===""), "alt": () => !(V("predip_whole_herd")===""), "an": "The farmer's interview answers say no. Answer from what you can see."},
+  {"f": "obs_dip_postdip_photo", "l": "Photo of the post-dip drum showing product name and active ingredients", "n": "", "s": "POST MILKING DISINFECTANT", "p": "POST MILKING DISINFECTANT", "t": "file", "w": () => (V("postdip_used")==="1") || (V("obs_dip_override:1")==="1")},
+  {"f": "obs_dip_postdip_sun", "l": "Is the post-milking dip stored out of direct sunlight?", "n": "", "s": "", "p": "POST MILKING DISINFECTANT", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]], "w": () => (V("postdip_used")==="1") || (V("obs_dip_override:1")==="1")},
+  {"f": "obs_dip_predip_photo", "l": "Photo of the pre-dip drum showing product name and active ingredients", "n": "", "s": "PRE-MILKING DISINFECTANT (if applicable)", "p": "PRE-MILKING DISINFECTANT (if applicable)", "t": "file", "w": () => (V("predip_type")!=="") || (V("obs_dip_override:2")==="1")},
+  {"f": "obs_dip_predip_sun", "l": "Is the pre-milking dip stored out of direct sunlight?", "n": "", "s": "", "p": "PRE-MILKING DISINFECTANT (if applicable)", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]], "w": () => (V("predip_type")!=="") || (V("obs_dip_override:2")==="1")},
+  {"f": "obs_dip_notes", "l": "Notes on the dip storage area", "n": "", "s": "", "p": "PRE-MILKING DISINFECTANT (if applicable)", "t": "notes"}]},
+{"id":"obs_milking_parlour","name":"Milking parlour","sub":"During milking","paged":false,"q":[
+  {"f": "obs_mp_datetime", "l": "Date and time of the milking observed", "n": "", "s": "MILKING PARLOUR - DURING MILKING. The questions below follow the order the milking happens, from cows entering the shed through to teat disinfection after cups off.", "p": "MILKING PARLOUR - DURING MILKING. The questions below follow the order the milking happens, from cows entering the shed through to teat disinfection after cups off.", "t": "datetime"},
+  {"f": "obs_mp_milkline", "l": "Milk line position, as observed", "n": "The farmer was not sure during the interview, so check it now. Measure from the cow platform, not the pit floor.", "s": "", "p": "MILKING PARLOUR - DURING MILKING. The questions below follow the order the milking happens, from cows entering the shed through to teat disinfection after cups off.", "t": "radio", "c": [["1", "High line - milk line more than 1.2 m above the cow platform"], ["2", "Mid line - milk line 0 to 1.2 m above the cow platform"], ["3", "Low line - milk line below the cow platform (rotaries are usually low line)"]], "w": () => (V("milkline_position")==="99") || (V("milkline_position")===""), "alt": () => (V("milkline_position")===""), "an": "Measure from the cow platform, not the pit floor."},
+  {"f": "obs_mp_cows_enter", "l": "How do cows usually enter the shed?", "n": "", "s": "1. COWS ENTERING THE SHED", "p": "1. COWS ENTERING THE SHED", "t": "radio", "c": [["1", "On their own"], ["2", "With help"]]},
+  {"f": "obs_mp_help_used", "l": "If with help, what is used? (select all that apply)", "n": "", "s": "", "p": "1. COWS ENTERING THE SHED", "t": "checkbox", "c": [["1", "Backing gate"], ["2", "Dog"], ["3", "Operator"], ["4", "Poly-pipe"], ["5", "Other"]], "w": () => (V("obs_mp_cows_enter")==="2")},
+  {"f": "obs_mp_help_comment", "l": "Comments on how cows are brought in", "n": "", "s": "", "p": "1. COWS ENTERING THE SHED", "t": "notes", "w": () => (V("obs_mp_cows_enter")==="2")},
+  {"f": "obs_mp_gloves", "l": "Are all staff wearing clean gloves during milking?", "n": "", "s": "2. OPERATOR HYGIENE AND PREP ROUTINE", "p": "2. OPERATOR HYGIENE AND PREP ROUTINE", "t": "radio", "c": [["1", "All"], ["2", "Some"], ["3", "None"]]},
+  {"f": "obs_mp_prep_matches", "l": "Does the prep routine you observed match what the farmer reported?", "n": "Farmer reported the routine starting with: [prep_step_1]", "s": "", "p": "2. OPERATOR HYGIENE AND PREP ROUTINE", "t": "radio", "c": [["1", "Yes - it matches"], ["0", "No - it differs"]], "w": () => (V("prep_step_1")!=="") || (V("predip_whole_herd")===""), "alt": () => (V("predip_whole_herd")===""), "an": "Skip this if you don't know what the farmer reported."},
+  {"f": "obs_mp_prep_diff", "l": "Describe how the observed routine differed", "n": "", "s": "", "p": "2. OPERATOR HYGIENE AND PREP ROUTINE", "t": "notes", "w": () => (V("obs_mp_prep_matches")==="0")},
+  {"f": "obs_mp_dip_wiped", "l": "Is the pre-milking dip wiped off before clusters are attached?", "n": "", "s": "", "p": "2. OPERATOR HYGIENE AND PREP ROUTINE", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]], "w": () => (V("predip_type")!=="") || (V("obs_dip_override:2")==="1"||(V("obs_dip_override:2")===""&&(V("predip_whole_herd")==="")))},
+  {"f": "obs_mp_teats_dry", "l": "Are teats dry when clusters are attached?", "n": "", "s": "3. CLUSTER ATTACHMENT", "p": "3. CLUSTER ATTACHMENT", "t": "radio", "c": [["1", "Dry in most cows (<10% wet)"], ["2", "Some cows have wet teats (10 to 30%)"], ["3", "No - many cows have wet teats (>30%)"]]},
+  {"f": "obs_mp_cluster_weighed", "l": "Is the cluster weighed down (by hand or brick) to finish milking?", "n": "", "s": "4. DURING MILKING", "p": "4. DURING MILKING", "t": "radio", "c": [["1", "Never"], ["2", "Sometimes"], ["3", "Most cows"]]},
+  {"f": "obs_mp_vent_checked", "l": "Were the air admission holes checked in the parlour?", "n": "", "s": "", "p": "4. DURING MILKING", "t": "radio", "c": [["1", "Yes"], ["0", "No"]]},
+  {"f": "obs_mp_vent_blocked", "l": "Insert the count of clusters with a visibly blocked air admission hole", "n": "Out of [n_units] clusters on this plant. Enter 0 if none were blocked.", "s": "", "p": "4. DURING MILKING", "t": "text", "v": "integer", "min": "0", "max": "200", "w": () => (V("obs_mp_vent_checked")==="1")},
+  {"f": "obs_mp_cupsoff_method", "l": "At cups off, how is the vacuum released? (select all that apply)", "n": "", "s": "5. CUPS OFF", "p": "5. CUPS OFF", "t": "checkbox", "c": [["1", "Kinking long milk tubes"], ["2", "Using snap clips"], ["3", "Pulling the button"], ["4", "Automatic cup removers (ACRs)"], ["5", "Other"]]},
+  {"f": "obs_mp_cupsoff_other", "l": "Please specify other method", "n": "", "s": "", "p": "5. CUPS OFF", "t": "text", "v": "", "min": "", "max": "", "w": () => (C("obs_mp_cupsoff_method","5"))},
+  {"f": "obs_mp_after_vacuum", "l": "After the vacuum is released (select all that apply)", "n": "", "s": "", "p": "5. CUPS OFF", "t": "checkbox", "c": [["1", "Most cups drop away in 2-3 seconds without help"], ["2", "Some need assistance to get the cups off"], ["3", "Most cups hang for 4-5 seconds or longer"], ["4", "Removal by ACRs is satisfactory"], ["5", "Cups are being removed while teats are still under vacuum"]]},
+  {"f": "obs_mp_acr_manual_pct", "l": "What proportion of cows require the cluster to be set to manual removal? (%)", "n": "", "s": "", "p": "5. CUPS OFF", "t": "text", "v": "integer", "min": "0", "max": "100", "w": () => (C("obs_mp_cupsoff_method","4"))},
+  {"f": "obs_mp_postdip_method", "l": "How is the post-milking dip applied?", "n": "", "s": "6. AFTER CUPS OFF - TEAT DISINFECTION", "p": "6. AFTER CUPS OFF - TEAT DISINFECTION", "t": "radio", "c": [["1", "Spray - hand held"], ["2", "Spray - automatic in-parlour"], ["3", "Dip cup"], ["4", "Automatic dipping robot"], ["5", "Other"]], "w": () => (V("postdip_used")==="1") || (V("obs_dip_override:1")==="1"||(V("obs_dip_override:1")===""&&(V("postdip_used")==="")))},
+  {"f": "obs_mp_notes", "l": "Notes on the milking observed (if applicable)", "n": "", "s": "", "p": "6. AFTER CUPS OFF - TEAT DISINFECTION", "t": "notes"}]},
+{"id":"obs_env_shed_laneways","name":"Shed, laneways and gateways","sub":"Environment walk","paged":false,"q":[
+  {"f": "obs_env1_entrance_risk", "l": "Rate the ENTRANCE to the dairy for udder contamination risk", "n": "", "s": "ENVIRONMENT WALK - MILKING SHED, LANEWAYS AND GATEWAYS", "p": "ENVIRONMENT WALK - MILKING SHED, LANEWAYS AND GATEWAYS", "t": "radio", "c": [["1", "Low risk"], ["2", "Medium risk"], ["3", "High risk"]]},
+  {"f": "obs_env1_exit_risk", "l": "Rate the EXIT from the dairy for udder contamination risk", "n": "", "s": "", "p": "ENVIRONMENT WALK - MILKING SHED, LANEWAYS AND GATEWAYS", "t": "radio", "c": [["1", "Low risk"], ["2", "Medium risk"], ["3", "High risk"]]},
+  {"f": "obs_env1_troughs_risk", "l": "Rate the areas AROUND TROUGHS for udder contamination risk", "n": "", "s": "", "p": "ENVIRONMENT WALK - MILKING SHED, LANEWAYS AND GATEWAYS", "t": "radio", "c": [["1", "Low risk"], ["2", "Medium risk"], ["3", "High risk"]]},
+  {"f": "obs_env1_shed_img1", "l": "Photo 1 - around the milking shed", "n": "", "s": "", "p": "ENVIRONMENT WALK - MILKING SHED, LANEWAYS AND GATEWAYS", "t": "file"},
+  {"f": "obs_env1_shed_img2", "l": "Photo 2 - around the milking shed", "n": "", "s": "", "p": "ENVIRONMENT WALK - MILKING SHED, LANEWAYS AND GATEWAYS", "t": "file"},
+  {"f": "obs_env1_shed_img3", "l": "Photo 3 - around the milking shed", "n": "", "s": "", "p": "ENVIRONMENT WALK - MILKING SHED, LANEWAYS AND GATEWAYS", "t": "file"},
+  {"f": "obs_env1_laneways_risk", "l": "Rate the LANEWAYS for udder contamination risk", "n": "", "s": "", "p": "ENVIRONMENT WALK - MILKING SHED, LANEWAYS AND GATEWAYS", "t": "radio", "c": [["1", "Low risk"], ["2", "Medium risk"], ["3", "High risk"]]},
+  {"f": "obs_env1_gateways_risk", "l": "Rate the GATEWAYS for udder contamination risk", "n": "", "s": "", "p": "ENVIRONMENT WALK - MILKING SHED, LANEWAYS AND GATEWAYS", "t": "radio", "c": [["1", "Low risk"], ["2", "Medium risk"], ["3", "High risk"]]},
+  {"f": "obs_env1_lane_img1", "l": "Photo 1 - laneways and gateways", "n": "", "s": "", "p": "ENVIRONMENT WALK - MILKING SHED, LANEWAYS AND GATEWAYS", "t": "file"},
+  {"f": "obs_env1_lane_img2", "l": "Photo 2 - laneways and gateways", "n": "", "s": "", "p": "ENVIRONMENT WALK - MILKING SHED, LANEWAYS AND GATEWAYS", "t": "file"},
+  {"f": "obs_env1_lane_img3", "l": "Photo 3 - laneways and gateways", "n": "", "s": "", "p": "ENVIRONMENT WALK - MILKING SHED, LANEWAYS AND GATEWAYS", "t": "file"},
+  {"f": "obs_env1_clean_first_hour", "l": "Are cows managed in a clean environment in the first hour after each milking?", "n": "", "s": "", "p": "ENVIRONMENT WALK - MILKING SHED, LANEWAYS AND GATEWAYS", "t": "radio", "c": [["1", "Yes"], ["0", "No"], ["99", "Don't know"]]},
+  {"f": "obs_env1_notes", "l": "Notes on the shed surrounds, laneways and gateways", "n": "", "s": "", "p": "ENVIRONMENT WALK - MILKING SHED, LANEWAYS AND GATEWAYS", "t": "notes"}]},
+{"id":"obs_env_feedpad","name":"Feedpad","sub":"Environment walk","paged":false,"q":[
+  {"f": "obs_fp_override:1", "rc": "obs_fp_override", "opt": "1", "t": "gate", "l": "Is there a feedpad on this farm?", "n": "", "s": "ENVIRONMENT WALK - FEEDPAD", "p": "ENVIRONMENT WALK - FEEDPAD", "c": [["1", "Yes"], ["0", "No"]], "w": () => (V("env_feedpad")!=="1"), "alt": () => !(V("env_feedpad")===""), "an": "The farmer's interview answers say no. Answer from what you can see."},
+  {"f": "obs_fp_gps_lat", "l": "Location of the feedpad", "n": "Stand in the area, then tap the button. Works without reception, but can take a minute.", "s": "", "p": "ENVIRONMENT WALK - FEEDPAD", "t": "gps", "lat": "obs_fp_gps_lat", "long": "obs_fp_gps_long", "w": () => (V("env_feedpad")==="1") || (V("obs_fp_override:1")==="1")},
+  {"f": "obs_fp_risk", "l": "Rate the feedpad for udder contamination risk", "n": "", "s": "", "p": "ENVIRONMENT WALK - FEEDPAD", "t": "radio", "c": [["1", "Low risk"], ["2", "Medium risk"], ["3", "High risk"]], "w": () => (V("env_feedpad")==="1") || (V("obs_fp_override:1")==="1")},
+  {"f": "obs_fp_comments", "l": "Comments about the feedpad", "n": "", "s": "", "p": "ENVIRONMENT WALK - FEEDPAD", "t": "notes", "w": () => (V("env_feedpad")==="1") || (V("obs_fp_override:1")==="1")},
+  {"f": "obs_fp_img1", "l": "Photo 1 - the feedpad", "n": "", "s": "", "p": "ENVIRONMENT WALK - FEEDPAD", "t": "file", "w": () => (V("env_feedpad")==="1") || (V("obs_fp_override:1")==="1")},
+  {"f": "obs_fp_img2", "l": "Photo 2 - the feedpad", "n": "", "s": "", "p": "ENVIRONMENT WALK - FEEDPAD", "t": "file", "w": () => (V("env_feedpad")==="1") || (V("obs_fp_override:1")==="1")},
+  {"f": "obs_fp_img3", "l": "Photo 3 - the feedpad", "n": "", "s": "", "p": "ENVIRONMENT WALK - FEEDPAD", "t": "file", "w": () => (V("env_feedpad")==="1") || (V("obs_fp_override:1")==="1")}]},
+{"id":"obs_env_calving_area","name":"Calving area","sub":"Environment walk","paged":false,"q":[
+  {"f": "obs_calv_gps_lat", "l": "Location of the calving area", "n": "Stand in the area, then tap the button. Works without reception, but can take a minute.", "s": "ENVIRONMENT WALK - CALVING AREA", "p": "ENVIRONMENT WALK - CALVING AREA", "t": "gps", "lat": "obs_calv_gps_lat", "long": "obs_calv_gps_long"},
+  {"f": "obs_calv_n_cows", "l": "Count of cows in the calving paddock", "n": "", "s": "", "p": "ENVIRONMENT WALK - CALVING AREA", "t": "text", "v": "integer", "min": "0", "max": "2000"},
+  {"f": "obs_calv_n_dripping", "l": "Count of cows dripping milk in the calving paddock", "n": "", "s": "", "p": "ENVIRONMENT WALK - CALVING AREA", "t": "text", "v": "integer", "min": "0", "max": "2000"},
+  {"f": "obs_calv_risk", "l": "Rate the calving paddock for udder contamination risk", "n": "", "s": "", "p": "ENVIRONMENT WALK - CALVING AREA", "t": "radio", "c": [["1", "Low risk"], ["2", "Medium risk"], ["3", "High risk"]]},
+  {"f": "obs_calv_comments", "l": "Comments about the calving area", "n": "", "s": "", "p": "ENVIRONMENT WALK - CALVING AREA", "t": "notes"},
+  {"f": "obs_calv_img1", "l": "Photo 1 - the calving area", "n": "", "s": "", "p": "ENVIRONMENT WALK - CALVING AREA", "t": "file"},
+  {"f": "obs_calv_img2", "l": "Photo 2 - the calving area", "n": "", "s": "", "p": "ENVIRONMENT WALK - CALVING AREA", "t": "file"},
+  {"f": "obs_calv_img3", "l": "Photo 3 - the calving area", "n": "", "s": "", "p": "ENVIRONMENT WALK - CALVING AREA", "t": "file"}]},
+{"id":"obs_env_rest_area","name":"Rest area","sub":"Environment walk","paged":false,"q":[
+  {"f": "obs_rest_override:1", "rc": "obs_rest_override", "opt": "1", "t": "gate", "l": "Is there a dedicated rest area on this farm (loafing barn, freestall, dry lot)?", "n": "", "s": "ENVIRONMENT WALK - REST AREA (LOAFING BARN, FREESTALL, DRY LOT)", "p": "ENVIRONMENT WALK - REST AREA (LOAFING BARN, FREESTALL, DRY LOT)", "c": [["1", "Yes"], ["0", "No"]], "w": () => (V("rest_area_used")!=="1"), "alt": () => !(V("rest_area_used")===""), "an": "The farmer's interview answers say no. Answer from what you can see."},
+  {"f": "obs_rest_gps_lat", "l": "Location of the rest area", "n": "Stand in the area, then tap the button. Works without reception, but can take a minute.", "s": "", "p": "ENVIRONMENT WALK - REST AREA (LOAFING BARN, FREESTALL, DRY LOT)", "t": "gps", "lat": "obs_rest_gps_lat", "long": "obs_rest_gps_long", "w": () => (V("rest_area_used")==="1") || (V("obs_rest_override:1")==="1")},
+  {"f": "obs_rest_risk", "l": "Rate the rest area for udder contamination risk", "n": "", "s": "", "p": "ENVIRONMENT WALK - REST AREA (LOAFING BARN, FREESTALL, DRY LOT)", "t": "radio", "c": [["1", "Low risk"], ["2", "Medium risk"], ["3", "High risk"]], "w": () => (V("rest_area_used")==="1") || (V("obs_rest_override:1")==="1")},
+  {"f": "obs_rest_comments", "l": "Comments about the rest area", "n": "", "s": "", "p": "ENVIRONMENT WALK - REST AREA (LOAFING BARN, FREESTALL, DRY LOT)", "t": "notes", "w": () => (V("rest_area_used")==="1") || (V("obs_rest_override:1")==="1")},
+  {"f": "obs_rest_img1", "l": "Photo 1 - the rest area", "n": "", "s": "", "p": "ENVIRONMENT WALK - REST AREA (LOAFING BARN, FREESTALL, DRY LOT)", "t": "file", "w": () => (V("rest_area_used")==="1") || (V("obs_rest_override:1")==="1")},
+  {"f": "obs_rest_img2", "l": "Photo 2 - the rest area", "n": "", "s": "", "p": "ENVIRONMENT WALK - REST AREA (LOAFING BARN, FREESTALL, DRY LOT)", "t": "file", "w": () => (V("rest_area_used")==="1") || (V("obs_rest_override:1")==="1")},
+  {"f": "obs_rest_img3", "l": "Photo 3 - the rest area", "n": "", "s": "", "p": "ENVIRONMENT WALK - REST AREA (LOAFING BARN, FREESTALL, DRY LOT)", "t": "file", "w": () => (V("rest_area_used")==="1") || (V("obs_rest_override:1")==="1")}]}];
+const INTERVIEW = "farmer_questionnaire";
+const INTERVIEWER = {"Dini H":"1","Luke I":"2","Francisco S":"3","Nicholas G":"4","Paige A":"5","Sam R":"6"};   // observer name in the app: interviewer code in REDCap
 
 const esc = v => String(v==null?"":v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ans = f => ((S.forms||{})[f]||{}).v;
-const V = f => { const v = ans(f); return v==null ? "" : v; };           // single answer
-const C = (f,code) => (Array.isArray(ans(f)) ? ans(f) : []).includes(code); // ticked option
-const G = f => V(f);                                                     // yes/no asked by the app: "1", "0" or ""
-const visible = q => !q.w || q.w();
-const answered = q => q.t==="gps" ? V(q.lat)!=="" : q.t==="file" ? !!(S.photos||{})[q.f]
+/* As in REDCap, an answer counts only while its question is showing. If the farmer's answer changes and hides a
+   question, whatever was entered there stops driving other questions and is not exported. */
+const CALCS = {"n_units_per_side": () => ((+V("n_units"))+0)/2, "n_units_doubled": () => ((+V("n_units"))+0)*2};
+const BYF = {}; FORMS.forEach(fm => fm.q.forEach(q => { BYF[q.f] = q; if (q.long) BYF[q.long] = q; }));
+let seen = new Map();                                                    // cleared on every change
+function visible(q){
+  if (!q.w) return true;
+  if (!seen.has(q.f)) { seen.set(q.f, false); seen.set(q.f, !!q.w()); }
+  return seen.get(q.f);
+}
+const live = f => { const q = BYF[f]; return !q || visible(q); };
+const V = f => { const v = live(f) ? ans(f) : ""; return v==null ? "" : v; };                  // single answer
+const C = (f,code) => live(f) && (Array.isArray(ans(f)) ? ans(f) : []).includes(code);       // ticked option
+/* What an answer reads as, for text that quotes another answer */
+function say(f){
+  if (CALCS[f]) { const v = CALCS[f](); return isFinite(v) ? String(+v.toFixed(2)) : ""; }
+  const v = V(f), q = BYF[f]; if (v==="" || !q) return "";
+  return q.c ? q.c.filter(o => [].concat(v).includes(o[0])).map(o => o[1]).join(", ") : String(v);
+}
+/* Fills in quoted answers. A sentence that quotes something not answered yet is dropped. */
+function pipe(t){
+  if (!t || !t.includes("[")) return t || "";
+  return t.split(/(?<=[.?])\s+/).filter(x => (x.match(/\[[a-z0-9_]+\]/g)||[]).every(p => say(p.slice(1,-1))!=="")).map(x => x.replace(/\[([a-z0-9_]+)\]/g, (m,p) => say(p))).join(" ");
+}
+const noteOf = q => { let n = pipe(q.n); if (q.alt && q.alt()) n = q.an; return n; };
+const answered = q => q.t==="info" ? false : q.t==="gps" ? V(q.lat)!=="" : q.t==="file" ? !!(S.photos||{})[q.f]
                     : Array.isArray(ans(q.f)) ? ans(q.f).length>0 : V(q.f)!=="";
 
 function warnUser(m){ $("warnBar").textContent = m; $("warnBar").classList.add("on"); }
 function setAns(f, v){
   S.forms = S.forms || {};
+  if (curForm && curForm.id===INTERVIEW && f!=="interviewer" && !S.forms.interviewer && INTERVIEWER[S.observer]) S.forms.interviewer = {v:INTERVIEWER[S.observer], ts:Date.now()};
   if (v==="" || v==null || (Array.isArray(v) && !v.length)) delete S.forms[f];
   else S.forms[f] = {v, ts:Date.now()};
   touch();
 }
-function touch(){ S.changedAt = Date.now(); persist(); }
+function touch(){ seen = new Map(); S.changedAt = Date.now(); persist(); }
 
 /* ── Photos ──────────────────────────────────────────────────────── */
 const PHOTO_MAX = 2000, PHOTO_Q = 0.8;        // big enough to read a drum label
@@ -1699,21 +1920,23 @@ function saveOther(s){ s.changedAt = Date.now(); if (s.practice) return; const a
 
 /* ── Visit menu ──────────────────────────────────────────────────── */
 const formQs = fm => fm.q.filter(q => visible(q));
+const toAsk = fm => formQs(fm).filter(q => q.t!=="info");
 function formState(fm){
   const n = formQs(fm).filter(answered).length;
   return {n, done: !!((S.formDone||{})[fm.id]), photos: formQs(fm).filter(q=>q.t==="file"&&answered(q)).length};
 }
 function hasData(){ return (S.recs||[]).length || (S.slips||[]).length || +S.springers || Object.keys(S.forms||{}).length || Object.keys(S.photos||{}).length; }
 function showVisit(){
-  curForm = null; show("visit");
+  curForm = null; seen = new Map(); show("visit");
   $("viBar").textContent = S.practice ? "PRACTICE. Nothing is being saved." : "TEST VERSION";
   $("viTitle").textContent = S.farm + " · " + S.date + " · " + S.observer;
   const cowsDone = A.filter(x=>count(x)>=target(x)).length;
   const row = (id,t,s,st,cls) => `<button class="vrow" data-go="${id}"><span class="tx"><span class="t">${esc(t)}</span><span class="s">${esc(s)}</span></span><span class="st ${cls}">${st}</span></button>`;
-  let h = row("cows","Cow observations", (S.recs||[]).length ? `${cowsDone} of ${A.length} assessments at target · ${(S.slips||[]).length} cup slips` : "Teat, udder and milking scores, cup slips",
+  let h = `<div class="vmeta">Cows milked today: <b>${S.cowsKnown===false?"not entered":S.cows}</b> <button class="fbtn" id="viCows">${S.cowsKnown===false?"Enter":"Change"}</button></div>`;
+  h += row("cows","Cow observations", (S.recs||[]).length ? `${cowsDone} of ${A.length} assessments at target · ${(S.slips||[]).length} cup slips` : "Teat, udder and milking scores, cup slips",
               (S.recs||[]).length ? (cowsDone===A.length?"Targets met":"Started") : "Not started", (S.recs||[]).length ? (cowsDone===A.length?"done":"part") : "");
   h += FORMS.map(fm=>{ const st=formState(fm);
-    return row(fm.id, fm.name, st.n ? `${st.n} answered` + (st.photos?` · ${st.photos} photo${st.photos>1?"s":""}`:"") : fm.sub,
+    return row(fm.id, fm.name, st.n ? `${st.n} of ${toAsk(fm).length} answered` + (st.photos?` · ${st.photos} photo${st.photos>1?"s":""}`:"") : fm.sub,
       st.done?"Finished":st.n?"Started":"Not started", st.done?"done":st.n?"part":""); }).join("");
   if (!S.practice){
     const need = !S.exportedAt || (S.changedAt||0) > S.exportedAt;
@@ -1724,32 +1947,62 @@ function showVisit(){
   }
   $("viBody").innerHTML = h;
   $("viBody").querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{
-    if (b.dataset.go==="cows"){ show("main"); render(); }
-    else { curForm = FORMS.find(f=>f.id===b.dataset.go); show("form"); renderForm(); $("foScroll").scrollTop = 0; } });
+    if (b.dataset.go==="cows") askCows(false, ()=>{ show("main"); render(); });
+    else openForm(FORMS.find(f=>f.id===b.dataset.go)); });
+  $("viCows").onclick = ()=> askCows(true, showVisit);
   if ($("viExport")) $("viExport").onclick = exportVisit;
 }
 
+/* The interview is often done before milking, so the count can wait until cow observations start */
+function askCows(always, then){
+  if (S.cowsKnown!==false && !always) return then();
+  const box=$("xport"), bd=$("xpBody"), s=S;
+  bd.innerHTML = `<h1>Cows milked today</h1><p>Sets the sample targets and the cup slip rate. You can change it later.</p>
+    <input type="text" inputmode="numeric" id="ckN" class="ckn" value="${S.cowsKnown===false?"":S.cows}"><button class="btn" id="ckOk">Save</button><button class="btn ghost" id="ckX">Cancel</button>`;
+  box.classList.add("on");
+  $("ckX").onclick = ()=> box.classList.remove("on");
+  $("ckOk").onclick = ()=>{ const t=$("ckN").value.trim(), n=+t; if (!/^\d+$/.test(t) || n<1 || n>5000) return toast("Enter a whole number of cows");
+    s.cows=n; s.cowsKnown=true; touch(); box.classList.remove("on"); then(); };
+}
+
 /* ── One form ────────────────────────────────────────────────────── */
-let curForm = null, imgURLs = [];
+let curForm = null, imgURLs = {}, page = 0;
+/* Long forms are shown a section at a time. The last page lists what is still blank. */
+const pagesOf = fm => fm.paged ? [...new Set(formQs(fm).map(q=>q.p))] : [null];
+const shortName = p => { const t=(p||"").split(/\.\s/)[0]; return t.charAt(0)+t.slice(1).toLowerCase(); };
+function openForm(fm){
+  curForm = fm; S.at = S.at||{};
+  page = fm.paged ? Math.min(S.at[fm.id]||0, pagesOf(fm).length) : 0;
+  show("form"); $("foBody").innerHTML=""; renderForm(); $("foScroll").scrollTop = 0;
+}
+function goPage(n){ page=n; S.at=S.at||{}; S.at[curForm.id]=n; persist(); $("foBody").innerHTML=""; renderForm(); $("foScroll").scrollTop=0; }
 function rangeErr(q){
   const v = V(q.f); if (v==="") return "";
   if (q.v==="integer" && !/^\d+$/.test(v)) return "Enter a whole number.";
+  if (q.v==="number" && !/^\d+(\.\d+)?$/.test(v)) return "Enter a number.";
+  if (q.v==="email") return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) ? "" : "Check the email address.";
   if ((q.min!=="" && +v < +q.min) || (q.max!=="" && +v > +q.max)) return `Check this number. Expected ${q.min} to ${q.max}.`;
   return "";
 }
 function qHTML(q){
   let h = "";
-  const head = `<div class="ql">${esc(q.l)}</div>` + (q.n?`<div class="qn">${esc(q.n)}</div>`:"");
+  const note = noteOf(q);
+  if (q.t==="info") return `<div class="fq finfo" data-q="${q.f}">${esc(pipe(q.l))}</div>`;
+  const head = `<div class="ql">${esc(q.l)}</div>` + (note?`<div class="qn">${esc(note)}</div>`:"");
   if (q.t==="radio" || q.t==="gate"){
-    const two = q.c.length===2 && q.c.every(o=>o[1].length<12);
+    const two = q.c.length<=3 && q.c.every(o=>o[1].length<=15);
     h = `<div class="fopts ${two?"row2":""}">` + q.c.map(([c,l])=>{ const on=V(q.f)===c;
-      return `<button data-r="${q.f}" data-c="${c}" class="${on?"sel":""}" aria-pressed="${on}">${two?"":`<span class="bx">${on?"●":""}</span>`}<span>${esc(l)}</span></button>`; }).join("") + `</div>`;
+      return `<button data-r="${q.f}" data-c="${c}" class="${on?"sel":""}" aria-pressed="${on}">${two?"":`<span class="bx">${on?"●":""}</span>`}<span>${esc(l)}</span></button>`; }).join("") + `</div>`
+      + (q.f==="consent_given" && V(q.f)==="0" ? `<div class="err">Stop here. Don't collect any more information without consent.</div>` : "");
+  } else if (q.t==="select"){
+    h = `<select data-s="${q.f}"><option value="">Choose</option>` + q.c.map(([c,l])=>`<option value="${c}" ${V(q.f)===c?"selected":""}>${esc(l)}</option>`).join("") + `</select>`;
   } else if (q.t==="checkbox"){
     h = `<div class="fopts">` + q.c.map(([c,l])=>{ const on=C(q.f,c);
       return `<button data-k="${q.f}" data-c="${c}" class="${on?"sel":""}" aria-pressed="${on}"><span class="bx sq">${on?"✓":""}</span><span>${esc(l)}</span></button>`; }).join("") + `</div>`;
   } else if (q.t==="notes") h = `<textarea data-i="${q.f}">${esc(V(q.f))}</textarea>`;
   else if (q.t==="datetime") h = `<div class="fline"><input type="datetime-local" data-i="${q.f}" value="${esc(V(q.f))}"><button class="fbtn" data-now="${q.f}">Now</button></div>`;
-  else if (q.t==="text") h = `<input type="text" data-i="${q.f}" value="${esc(V(q.f))}" ${q.v==="integer"?'inputmode="numeric"':""} autocomplete="off"><div class="err" data-e="${q.f}">${rangeErr(q)}</div>`;
+  else if (q.t==="date") h = `<input type="date" data-i="${q.f}" value="${esc(V(q.f))}">`;
+  else if (q.t==="text") h = `<input type="text" data-i="${q.f}" value="${esc(V(q.f))}" ${q.v==="integer"?'inputmode="numeric"':q.v==="number"?'inputmode="decimal"':q.v==="email"?'inputmode="email" autocapitalize="off"':""} autocomplete="off"><div class="err" data-e="${q.f}">${rangeErr(q)}</div>`;
   else if (q.t==="gps"){
     const la=V(q.lat), g=(S.forms||{})[q.lat]||{};
     h = (la!=="" ? `<div class="gpsv">Recorded: ${esc(la)}, ${esc(V(q.long))}${g.acc?` (within about ${Math.round(g.acc)} m)`:""}</div>`:"")
@@ -1762,33 +2015,54 @@ function qHTML(q){
   }
   return `<div class="fq" data-q="${q.f}">${head}${h}</div>`;
 }
+/* Only blocks that changed are replaced, so typing, scrolling and photos are not disturbed */
 function renderForm(){
   const fm = curForm; if (!fm) return;
-  imgURLs.forEach(URL.revokeObjectURL); imgURLs = [];
-  $("foTitle").textContent = fm.name;
-  let h = "";
-  formQs(fm).forEach(q=>{ h += (q.s?`<div class="fsec">${esc(q.s)}</div>`:"") + qHTML(q); });
-  const done = !!((S.formDone||{})[fm.id]);
-  h += `<button class="btn" id="foDone">${done?"Finished. Back to visit":"Finished"}</button>`;
-  if (done) h += `<button class="btn ghost" id="foUndo">Mark as not finished</button>`;
-  $("foBody").innerHTML = h;
-  $("foBody").querySelectorAll("[data-ph]").forEach(async im=>{
+  seen = new Map();
+  const ps = pagesOf(fm); if (page > ps.length) page = ps.length;
+  const blocks = [], review = fm.paged && page===ps.length, done = !!((S.formDone||{})[fm.id]);
+  $("foTitle").textContent = fm.name + (fm.paged && !review ? ` · ${page+1} of ${ps.length}` : "");
+  if (fm.paged) blocks.push(["jump", `<select id="foJump" aria-label="Section">`+ps.map((p,i)=>`<option value="${i}" ${i===page?"selected":""}>${i+1}. ${esc(shortName(p))}</option>`).join("")+`<option value="${ps.length}" ${review?"selected":""}>Check and finish</option></select>`]);
+  if (review){
+    blocks.push(["rv", `<div class="fsec">CHECK AND FINISH</div><div class="qn">Blank questions are listed so none are missed by accident. It is fine to leave some blank.</div>`+
+      ps.map((p,i)=>{ const qs=toAsk(fm).filter(q=>q.p===p), b=qs.filter(q=>!answered(q)).length, e=qs.filter(q=>q.t==="text"&&rangeErr(q)).length;
+        return `<button class="vrow" data-pg="${i}"><span class="tx"><span class="t">${esc(shortName(p))}</span></span><span class="st ${e||b?"part":"done"}">${e?"Check a number":b?b+" blank":"Complete"}</span></button>`; }).join("")]);
+  } else formQs(fm).filter(q=>!fm.paged||q.p===ps[page]).forEach(q=>{
+    if (q.s) blocks.push(["s:"+q.f, `<div class="fsec">${esc(q.s)}</div>`]);
+    blocks.push([q.f, qHTML(q)]); });
+  const nav = fm.paged && !review
+    ? `<div class="fnav">${page?`<button class="btn ghost" data-pg="${page-1}">Back</button>`:""}<button class="btn" data-pg="${page+1}">${page+1===ps.length?"Check and finish":"Next section"}</button></div>`
+    : `<button class="btn" id="foDone">${done?"Finished. Back to visit":"Finished"}</button>`+(done?`<button class="btn ghost" id="foUndo">Mark as not finished</button>`:"");
+  blocks.push(["nav", nav]);
+  const box=$("foBody"), old=new Map([...box.children].map(n=>[n.dataset.k,n])); let at=box.firstElementChild;
+  blocks.forEach(([k,h])=>{
+    let n=old.get(k); old.delete(k);
+    const same = n && (n._h===h || (n.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)));
+    if (!same){ const m=document.createElement("div"); m.dataset.k=k; m.innerHTML=h; m._h=h; if (n){ if (at===n) at=m; n.replaceWith(m); } n=m; loadPhotos(m); }
+    if (at===n) at=at.nextElementSibling; else box.insertBefore(n, at);
+  });
+  old.forEach(n=>n.remove());
+}
+function loadPhotos(el){
+  el.querySelectorAll("[data-ph]").forEach(async im=>{
     const s=S, f=im.dataset.ph;
-    try{ const b=await getPhoto(s,f); if (!b) throw 0; const u=URL.createObjectURL(new Blob([b],{type:"image/jpeg"})); imgURLs.push(u); im.src=u; }
+    try{ const b=await getPhoto(s,f); if (!b) throw 0; if (imgURLs[f]) URL.revokeObjectURL(imgURLs[f]); im.src=imgURLs[f]=URL.createObjectURL(new Blob([b],{type:"image/jpeg"})); }
     catch(e){ im.replaceWith(Object.assign(document.createElement("div"),{className:"err",textContent:"This photo is missing from storage. Take it again."})); }
   });
 }
 function finishForm(){
   const bad = formQs(curForm).filter(q=>q.t==="text"&&rangeErr(q));
-  if (bad.length){ toast("Check the number under: "+bad[0].l.slice(0,60)); const el=$("foBody").querySelector(`[data-q="${bad[0].f}"]`); if (el&&el.scrollIntoView) el.scrollIntoView({block:"center"}); return; }
+  if (bad.length){ toast("Check the number under: "+bad[0].l.slice(0,60)); if (curForm.paged) goPage(pagesOf(curForm).indexOf(bad[0].p));
+    const el=$("foBody").querySelector(`[data-q="${bad[0].f}"]`); if (el&&el.scrollIntoView) el.scrollIntoView({block:"center"}); return; }
   S.formDone = S.formDone||{}; S.formDone[curForm.id] = Date.now(); touch(); showVisit();
 }
 $("foBody").addEventListener("click", e=>{
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.pg) return goPage(+d.pg);
   if (b.id==="foDone") return finishForm();
   if (b.id==="foUndo"){ delete S.formDone[curForm.id]; touch(); return renderForm(); }
   if (d.r){ setAns(d.r, V(d.r)===d.c ? "" : d.c); tick(); return renderForm(); }
-  if (d.k){ const l=(ans(d.k)||[]).slice(), i=l.indexOf(d.c); if (i<0) l.push(d.c); else l.splice(i,1); setAns(d.k,l.sort((x,y)=>x-y)); tick(); return renderForm(); }
+  if (d.k){ const l=(ans(d.k)||[]).slice(), i=l.indexOf(d.c); if (i<0){ const top=BYF[d.k].top; if (top && l.length>=top) return toast(`Choose ${top} at most. Untick one first.`); l.push(d.c); } else l.splice(i,1); setAns(d.k,l.sort((x,y)=>x-y)); tick(); return renderForm(); }
   if (d.now){ const n=new Date(), p=x=>String(x).padStart(2,"0"); setAns(d.now, today()+"T"+p(n.getHours())+":"+p(n.getMinutes())); return renderForm(); }
   if (d.gps) return locate(d.gps, b);
   if (d.cam||d.lib){ const f=d.cam||d.lib, i=document.createElement("input"); i.type="file"; i.accept="image/*"; if (d.cam) i.setAttribute("capture","environment");
@@ -1800,6 +2074,12 @@ $("foBody").addEventListener("input", e=>{
   const f = e.target.dataset.i; if (!f) return; const q = curForm.q.find(x=>x.f===f);
   setAns(f, e.target.value.trim());
   const er = $("foBody").querySelector(`[data-e="${f}"]`); if (er) er.textContent = rangeErr(q);
+});
+/* Typed answers can show or hide other questions. Wait a moment so a tap that ended the typing still lands. */
+$("foBody").addEventListener("change", e=>{
+  if (e.target.id==="foJump") return goPage(+e.target.value);
+  if (e.target.dataset.s) setAns(e.target.dataset.s, e.target.value);
+  setTimeout(()=>{ if (curForm) renderForm(); }, 60);
 });
 function locate(lat, btn){
   const s=S, q=curForm.q.find(x=>x.lat===lat);
@@ -1833,8 +2113,9 @@ function zip(files){
 /* Only questions showing on screen are exported. An answer hidden by a later change is kept on the device but left out. */
 function visitData(s){
   const answers=[], photos=[], forms={};
+  seen = new Map();
   FORMS.forEach(fm=>{
-    const qs=formQs(fm); let any=false;
+    const qs=toAsk(fm); let any=false;
     qs.forEach(q=>{
       if (!answered(q)) return; any=true;
       if (q.t==="file"){ photos.push({field:q.f, file:`photos/${q.f}.jpg`, ...s.photos[q.f]}); return; }
@@ -1846,7 +2127,7 @@ function visitData(s){
     if (any || (s.formDone||{})[fm.id]) forms[fm.id] = (s.formDone||{})[fm.id] ? "finished" : "started";
   });
   return {format:1, app_version:APP_VERSION, dictionary:DICT_NAME, visit_id:s.id, farm:s.farm, farm_key:farmKey(s.farm), visit_date:s.date,
-          observer:s.observer, observer_code:s.obsCode, cows_milked:s.cows, exported_at:new Date().toISOString(), forms, answers, photos};
+          observer:s.observer, observer_code:s.obsCode, cows_milked:s.cowsKnown===false?null:s.cows, exported_at:new Date().toISOString(), forms, answers, photos};
 }
 async function buildVisit(s){
   const te=new TextEncoder(), v=visitData(s), files=[];
@@ -1888,6 +2169,17 @@ $("pracExit").onclick= ()=>{ photoMem.clear(); S=null; show("home"); initHome();
 ["rvCsv","rvCopy","rsCsv"].forEach(id=>{ $(id).style.display="none"; });   // one export only, from the visit menu
 const openCows = openSession;
 openSession = function(s){ openCows(s); showVisit(); };
+/* Same as the cow app's start button, except that the number of cows can be left for later */
+$("startBtn").onclick = ()=>{
+  const farm=$("fFarm").value.trim(), t=$("fCows").value.trim(), cows=parseInt(t,10);
+  if (!farm) return toast("Enter a farm ID or name");
+  if (!pickObs) return toast("Choose an observer");
+  if (t && !(cows>=1)) return toast("Check the number of cows milked");
+  const who = pickObs==="Other" ? ($("fObsOther").value.trim()||"Other") : pickObs;
+  openSession({id:"v"+Date.now(), farm, date:$("fDate").value||today(), observer:who, obsCode:initials(who), cows:cows||1, cowsKnown:!!t,
+    recs:[], cow:{}, start:{}, last:A[0].id});
+  persist(); showVisit();
+};
 const startPractice = $("mPractice").onclick;
 $("mPractice").onclick = ()=>{ photoMem.clear(); startPractice(); S.forms={}; S.photos={}; S.formDone={}; showVisit(); };
 /* Cow observations also count as changes since the last export */
